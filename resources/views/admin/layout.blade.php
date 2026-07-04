@@ -30,14 +30,14 @@
         }
 
         .admin-surface {
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.06);
-            border-radius: 16px;
+            background: #14113a;
+            border: 1px solid rgba(255, 255, 255, 0.10);
+            border-radius: 18px;
         }
 
         .admin-card {
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.06);
+            background: #14113a;
+            border: 1px solid rgba(255, 255, 255, 0.10);
         }
 
         /* Sidebar */
@@ -68,17 +68,20 @@
 
         .nav-link {
             transition: all 0.2s ease;
-            border-radius: 12px;
+            border-radius: 11px;
         }
 
-        .nav-link:hover,
-        .nav-link.active {
+        .nav-link:hover {
             background: rgba(255, 94, 108, 0.08);
         }
 
         .nav-link.active {
-            border-left: 3px solid #ff5e6c;
+            background: linear-gradient(135deg, #ff5e6c, #ff8a5c);
+            color: #fff !important;
+            font-weight: 700;
+            box-shadow: 0 6px 18px rgba(255, 94, 108, 0.35);
         }
+        .nav-link.active span { color: #fff !important; }
 
         /* Toast */
         @keyframes slideDown {
@@ -137,7 +140,7 @@
     <div class="flex min-h-screen">
 
         {{-- Sidebar --}}
-        <aside id="sidebar" class="sidebar w-64 flex-shrink-0 h-screen sticky top-0 flex flex-col" style="background: rgba(15,13,46,0.98); border-right: 1px solid rgba(255,255,255,0.05);">
+        <aside id="sidebar" class="sidebar w-64 flex-shrink-0 h-screen sticky top-0 flex flex-col" style="background: #0b0922; border-right: 1px solid rgba(255,255,255,0.08);">
 
             {{-- Logo --}}
             <div class="px-5 py-5 flex items-center gap-2.5 border-b border-white/5">
