@@ -28,6 +28,7 @@ class DatabaseSeeder extends Seeder
         if (User::where('email', 'test@ugb.edu.sn')->exists()) {
             $this->addNewFemaleProfiles();
             $this->updatePhotos();
+            $this->call(DemoSeeder::class);
             return;
         }
 
@@ -178,6 +179,9 @@ class DatabaseSeeder extends Seeder
         Message::create(['match_id' => $match->id, 'sender_id' => $testF->id, 'message' => 'Hey ! Comment tu vas ? 😊']);
 
         echo "✅ 20 hommes + 100 femmes créés + 2 comptes test + 1 match démo\n";
+
+        // Compte de démo enrichi (profil, likes reçus, matchs, avis)
+        $this->call(DemoSeeder::class);
     }
 
     /**
