@@ -39,7 +39,7 @@
         backdrop-filter: blur(40px);
         -webkit-backdrop-filter: blur(40px);
         box-shadow: 0 20px 60px rgba(0,0,0,0.6);
-        font-family: 'Sora', sans-serif;
+        font-family: 'Figtree', sans-serif;
     `;
     dropdown.innerHTML = `
         <div id="notif-header" style="display:flex; align-items:center; justify-content:space-between; padding:12px 16px; border-bottom:1px solid rgba(255,255,255,0.05); position:sticky; top:0; background:rgba(26,17,69,0.97); z-index:1;">
@@ -284,7 +284,7 @@
             window.Echo.private('user.' + userId).listen('.NewMatch', function (data) {
                 refreshBadge();
                 const t = document.createElement('div');
-                t.style.cssText = 'position:fixed;top:24px;left:50%;transform:translateX(-50%);z-index:99999;padding:12px 24px;border-radius:16px;font-size:14px;font-weight:500;color:#fff;background:linear-gradient(135deg,rgba(255,94,108,0.9),rgba(255,138,92,0.9));border:1px solid rgba(255,255,255,0.1);backdrop-filter:blur(20px);font-family:Sora,sans-serif;';
+                t.style.cssText = 'position:fixed;top:24px;left:50%;transform:translateX(-50%);z-index:99999;padding:12px 24px;border-radius:16px;font-size:14px;font-weight:500;color:#fff;background:linear-gradient(135deg,rgba(255,94,108,0.9),rgba(255,138,92,0.9));border:1px solid rgba(255,255,255,0.1);backdrop-filter:blur(20px);font-family:Figtree,sans-serif;';
                 t.textContent = '💕 Match avec ' + (data.otherUserName ?? '') + ' !';
                 document.body.appendChild(t);
                 setTimeout(() => t.remove(), 4000);

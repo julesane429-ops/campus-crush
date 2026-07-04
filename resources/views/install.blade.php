@@ -4,20 +4,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#0c0a1a">
+    <meta name="theme-color" content="#0f0d2e">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Campus Crush - Installer l'application</title>
     <link rel="manifest" href="/manifest.json">
     <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         * {
-            font-family: 'Sora', sans-serif;
+            font-family: 'Figtree', sans-serif;
             box-sizing: border-box;
         }
 
         body {
-            background: linear-gradient(160deg, #0c0a1a 0%, #1a1145 40%, #0f1a3a 100%);
+            background: radial-gradient(120% 80% at 50% -10%, #1a1145 0%, #0f0d2e 55%, #120f38 100%);
         }
 
         .cc-gradient-text {

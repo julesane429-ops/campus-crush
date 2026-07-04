@@ -193,7 +193,7 @@ if ($referralCount < 3) {
             background: ${r.bg};
             border: 1px solid rgba(255,255,255,0.12);
             box-shadow: 0 12px 40px rgba(0,0,0,0.4);
-            font-family: 'Sora', sans-serif;
+            font-family: 'Figtree', sans-serif;
             opacity: 0;
             transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.22,1,0.36,1);
         `;

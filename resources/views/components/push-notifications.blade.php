@@ -52,14 +52,14 @@
                 <div style="display:flex; align-items:flex-start; gap:14px;">
                     <span style="font-size:28px; flex-shrink:0;">🔔</span>
                     <div style="flex:1;">
-                        <p style="font-size:14px; font-weight:600; color:#f0eef5; margin:0 0 4px 0;">Activer les notifications ?</p>
+                        <p style="font-size:14px; font-weight:600; color:#ffffff; margin:0 0 4px 0;">Activer les notifications ?</p>
                         <p style="font-size:11px; color:rgba(255,255,255,0.4); margin:0; line-height:1.5;">Reçois une alerte quand tu as un nouveau match ou message, même quand l'app est fermée.</p>
                     </div>
                     <button onclick="document.getElementById('push-prompt').remove(); localStorage.setItem('cc_push_asked','1');" style="background:none; border:none; color:rgba(255,255,255,0.2); cursor:pointer; font-size:18px; padding:0;">✕</button>
                 </div>
                 <div style="display:flex; gap:10px; margin-top:16px;">
-                    <button id="push-later-btn" style="flex:1; padding:12px; border-radius:14px; border:1px solid rgba(255,255,255,0.1); background:transparent; color:rgba(255,255,255,0.4); font-size:12px; font-weight:500; cursor:pointer; font-family:Sora,sans-serif;">Plus tard</button>
-                    <button id="push-accept-btn" style="flex:1; padding:12px; border-radius:14px; border:none; background:linear-gradient(135deg,#ff5e6c,#ff8a5c); color:white; font-size:12px; font-weight:600; cursor:pointer; font-family:Sora,sans-serif; box-shadow:0 4px 20px rgba(255,94,108,0.3);">Activer 🔔</button>
+                    <button id="push-later-btn" style="flex:1; padding:12px; border-radius:14px; border:1px solid rgba(255,255,255,0.1); background:transparent; color:rgba(255,255,255,0.4); font-size:12px; font-weight:500; cursor:pointer; font-family:Figtree,sans-serif;">Plus tard</button>
+                    <button id="push-accept-btn" style="flex:1; padding:12px; border-radius:14px; border:none; background:linear-gradient(135deg,#ff5e6c,#ff8a5c); color:white; font-size:12px; font-weight:600; cursor:pointer; font-family:Figtree,sans-serif; box-shadow:0 4px 20px rgba(255,94,108,0.3);">Activer 🔔</button>
                 </div>
             </div>
         `;

@@ -7,15 +7,15 @@
     @include('components.pwa-meta')
     <title>Campus Crush - Inscription</title>
     <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
-        * { font-family: 'Sora', sans-serif; box-sizing: border-box; }
-        body { background: linear-gradient(160deg, #0c0a1a 0%, #1a1145 40%, #0f1a3a 100%); min-height: 100vh; min-height: 100dvh; }
+        * { font-family: 'Figtree', sans-serif; box-sizing: border-box; }
+        body { background: radial-gradient(120% 80% at 50% -10%, #1a1145 0%, #0f0d2e 55%, #120f38 100%); min-height: 100vh; min-height: 100dvh; }
         .cc-gradient-text { background: linear-gradient(135deg, #ff5e6c, #ff8a5c, #ffc145); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
         .cc-input {
             width: 100%; padding: 14px 16px;
             background: rgba(255,255,255,0.04); border: 1.5px solid rgba(255,255,255,0.08);
-            border-radius: 14px; color: #f0eef5; font-size: 15px; transition: all .3s; outline: none;
+            border-radius: 14px; color: #ffffff; font-size: 15px; transition: all .3s; outline: none;
         }
         .cc-input::placeholder { color: rgba(240,238,245,0.3); }
         .cc-input:focus { border-color: #ff5e6c; box-shadow: 0 0 0 4px rgba(255,94,108,0.15); background: rgba(255,255,255,0.06); }

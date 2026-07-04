@@ -7,10 +7,10 @@
     @include('components.pwa-meta')
     <title>Débloquer l'IA — Campus Crush</title>
     <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
-        * { font-family: 'Sora', sans-serif; box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-        body { background: linear-gradient(160deg, #0c0a1a 0%, #1a1145 40%, #0f1a3a 100%); min-height: 100vh; color: #fff; }
+        * { font-family: 'Figtree', sans-serif; box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        body { background: radial-gradient(120% 80% at 50% -10%, #1a1145 0%, #0f0d2e 55%, #120f38 100%); min-height: 100vh; color: #fff; }
         .orb { position: fixed; border-radius: 50%; filter: blur(80px); pointer-events: none; opacity: 0.10; }
         @keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:none; } }
         .fade-up { animation: fadeUp 0.5s cubic-bezier(0.22,1,0.36,1) both; }
@@ -18,7 +18,7 @@
         .method-btn:hover { border-color: rgba(168,85,247,0.4); background: rgba(168,85,247,0.06); }
         .method-btn.selected { border-color: #a855f7; background: rgba(168,85,247,0.10); }
         .method-btn input[type=radio] { display: none; }
-        .cc-input { width:100%; padding:14px 16px; border-radius:14px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.10); color:#fff; font-size:15px; font-family:'Sora',sans-serif; outline:none; transition:border-color 0.2s; }
+        .cc-input { width:100%; padding:14px 16px; border-radius:14px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.10); color:#fff; font-size:15px; font-family:'Figtree',sans-serif; outline:none; transition:border-color 0.2s; }
         .cc-input:focus { border-color: rgba(168,85,247,0.5); }
         .cc-input::placeholder { color: rgba(255,255,255,0.25); }
     </style>

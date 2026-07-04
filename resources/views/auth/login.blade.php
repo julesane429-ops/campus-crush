@@ -6,18 +6,18 @@
     @include('components.pwa-meta')
     <title>Campus Crush - Connexion</title>
     <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
-        * { font-family: 'Sora', sans-serif; box-sizing: border-box; }
-        body { background: linear-gradient(160deg, #0c0a1a 0%, #1a1145 40%, #0f1a3a 100%); min-height: 100vh; min-height: 100dvh; }
+        * { font-family: 'Figtree', system-ui, -apple-system, sans-serif; box-sizing: border-box; }
+        body { background: radial-gradient(120% 80% at 50% -10%, #1a1145 0%, #0f0d2e 55%, #120f38 100%); background-attachment: fixed; min-height: 100vh; min-height: 100dvh; }
         .cc-gradient-text { background: linear-gradient(135deg, #ff5e6c, #ff8a5c, #ffc145); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
         .cc-input {
             width: 100%; padding: 14px 16px;
-            background: rgba(255,255,255,0.04); border: 1.5px solid rgba(255,255,255,0.08);
-            border-radius: 14px; color: #f0eef5; font-size: 15px; transition: all .3s; outline: none;
+            background: rgba(255,255,255,0.06); border: 1.5px solid rgba(255,255,255,0.10);
+            border-radius: 12px; color: #fff; font-size: 15px; transition: all .3s; outline: none;
         }
-        .cc-input::placeholder { color: rgba(240,238,245,0.3); }
-        .cc-input:focus { border-color: #ff5e6c; box-shadow: 0 0 0 4px rgba(255,94,108,0.15); background: rgba(255,255,255,0.06); }
+        .cc-input::placeholder { color: rgba(255,255,255,0.42); }
+        .cc-input:focus { border-color: #ff5e6c; box-shadow: 0 0 0 4px rgba(255,94,108,0.15); background: rgba(255,255,255,0.08); }
         @keyframes fadeUp { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:none; } }
         .fade-up { animation: fadeUp 0.6s cubic-bezier(0.22,1,0.36,1) both; }
         .d1{animation-delay:.1s}.d2{animation-delay:.2s}.d3{animation-delay:.3s}
@@ -44,7 +44,7 @@
         </div>
 
         {{-- Card --}}
-        <div class="rounded-3xl p-5 sm:p-7 fade-up d1" style="background: linear-gradient(135deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02)); border: 1px solid rgba(255,255,255,0.08); backdrop-filter: blur(40px);">
+        <div class="rounded-3xl p-5 sm:p-7 fade-up d1" style="background: #14113a; border: 1px solid rgba(255,255,255,0.10); box-shadow: 0 20px 50px rgba(0,0,0,0.28);">
             <h2 class="text-lg font-semibold text-center mb-5">Connexion</h2>
 
             <form method="POST" action="{{ route('login') }}" class="space-y-3.5">
@@ -61,7 +61,7 @@
                     @error('password')<p class="text-red-400 text-xs mt-1.5">{{ $message }}</p>@enderror
                 </div>
 
-                <button type="submit" class="w-full py-3.5 rounded-2xl font-semibold text-white text-base transition active:scale-[0.98]" style="background: linear-gradient(135deg, #ff5e6c, #ff8a5c); box-shadow: 0 8px 30px rgba(255,94,108,0.3);">
+                <button type="submit" class="w-full py-3.5 rounded-full font-extrabold text-white text-base transition active:scale-[0.98] hover:-translate-y-0.5" style="background: linear-gradient(135deg, #ff5e6c, #ff8a5c); box-shadow: 0 8px 22px rgba(255,94,108,0.4);">
                     Se connecter
                 </button>
             </form>

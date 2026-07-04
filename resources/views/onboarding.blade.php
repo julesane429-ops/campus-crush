@@ -6,12 +6,12 @@
     <meta name="theme-color" content="#070512">
     <title>Campus Crush - Bienvenue</title>
     <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@200;300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
     <style>
         :root {
             --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
         }
-        * { font-family: 'Sora', -apple-system, sans-serif; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+        * { font-family: 'Figtree', -apple-system, sans-serif; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
         html, body { overscroll-behavior: none; }
         body {
             background: #050310;
@@ -22,7 +22,7 @@
             background:
                 radial-gradient(ellipse at top right, rgba(255,94,108,0.22) 0%, transparent 60%),
                 radial-gradient(ellipse at bottom left, rgba(168,85,247,0.18) 0%, transparent 60%),
-                linear-gradient(160deg, #0c0a1a 0%, #1a1145 40%, #0f1a3a 100%);
+                radial-gradient(120% 80% at 50% -10%, #1a1145 0%, #0f0d2e 55%, #120f38 100%);
         }
         .display { font-weight: 800; letter-spacing: -0.035em; line-height: 1.02; }
         .eyebrow {

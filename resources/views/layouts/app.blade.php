@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     @include('components.pwa-meta')
-    <meta name="theme-color" content="#0c0a1a">
+    <meta name="theme-color" content="#0f0d2e">
 
     <title>{{ config('app.name', 'Campus Crush') }}</title>
 
@@ -13,27 +13,33 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 
     <style>
-        /* ── Mode sombre (défaut) ── */
+        /* ── Mode sombre (défaut) — tokens design system v2 ── */
         :root {
-            --cc-bg: #0c0a1a;
-            --cc-surface: rgba(255,255,255,0.04);
-            --cc-surface-hover: rgba(255,255,255,0.08);
-            --cc-border: rgba(255,255,255,0.06);
-            --cc-text: #f0eef5;
-            --cc-text-muted: rgba(240,238,245,0.5);
+            --cc-bg: #0f0d2e;
+            --cc-card: #14113a;
+            --cc-surface: rgba(255,255,255,0.05);
+            --cc-surface-hover: rgba(255,255,255,0.09);
+            --cc-surface-high: rgba(255,255,255,0.09);
+            --cc-field: rgba(255,255,255,0.06);
+            --cc-border: rgba(255,255,255,0.10);
+            --cc-text: #ffffff;
+            --cc-text-light: rgba(255,255,255,0.74);
+            --cc-text-muted: rgba(255,255,255,0.52);
+            --cc-navbg: rgba(15,13,46,0.72);
             --cc-accent: #ff5e6c;
             --cc-accent-glow: rgba(255,94,108,0.3);
             --cc-secondary: #ffc145;
-            --cc-gradient-1: linear-gradient(135deg, #ff5e6c 0%, #ff8a5c 50%, #ffc145 100%);
-            --cc-gradient-2: linear-gradient(135deg, #6c5ce7 0%, #a855f7 50%, #ff5e6c 100%);
-            --cc-gradient-3: linear-gradient(160deg, #0c0a1a 0%, #1a1145 40%, #0f1a3a 100%);
+            --cc-gradient-1: linear-gradient(135deg, #ff5e6c 0%, #ff8a5c 55%, #ffc145 100%);
+            --cc-gradient-2: linear-gradient(135deg, #a855f7 0%, #6366f1 100%);
+            --cc-gradient-3: radial-gradient(120% 80% at 50% -10%, #1a1145 0%, #0f0d2e 55%, #120f38 100%);
         }
         /* ── Mode clair — variables surchargées via pwa-meta (html.light) ── */
 
-        * { font-family: 'Sora', sans-serif; box-sizing: border-box; margin: 0; padding: 0; }
+        * { font-family: 'Figtree', system-ui, -apple-system, sans-serif; box-sizing: border-box; margin: 0; padding: 0; }
+        ::selection { background: rgba(255,94,108,0.3); }
 
         body {
             background: var(--cc-bg);
@@ -51,10 +57,17 @@
         }
 
         .cc-surface-raised {
-            background: linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 100%);
-            border: 1px solid rgba(255,255,255,0.08);
+            background: var(--cc-card);
+            border: 1px solid var(--cc-border);
             backdrop-filter: blur(40px);
-            box-shadow: 0 8px 32px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.05);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.04);
+        }
+        /* Carte pleine (modals, panels) — équivaut au var(--card) des maquettes */
+        .cc-card {
+            background: var(--cc-card);
+            border: 1px solid var(--cc-border);
+            border-radius: 22px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.28);
         }
 
         /* === GRADIENT BACKGROUNDS === */
@@ -72,15 +85,16 @@
             z-index: 0;
         }
 
-        /* === BUTTONS === */
+        /* === BUTTONS (pilule — design system v2) === */
         .cc-btn-primary {
-            background: var(--cc-gradient-1);
+            background: linear-gradient(135deg, #ff5e6c, #ff8a5c);
             color: white;
-            font-weight: 600;
+            font-weight: 800;
             border: none;
-            border-radius: 16px;
-            padding: 14px 28px;
+            border-radius: 50px;
+            padding: 13px 26px;
             cursor: pointer;
+            box-shadow: 0 8px 22px rgba(255,94,108,0.4);
             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             position: relative;
             overflow: hidden;
@@ -95,35 +109,55 @@
         }
         .cc-btn-primary:hover {
             transform: translateY(-2px);
-            box-shadow: 0 12px 40px var(--cc-accent-glow);
+            box-shadow: 0 12px 32px var(--cc-accent-glow);
         }
         .cc-btn-primary:hover::before { opacity: 1; }
         .cc-btn-primary:active { transform: translateY(0) scale(0.98); }
+        .cc-btn-primary:disabled {
+            background: var(--cc-surface-high);
+            color: rgba(255,255,255,0.4);
+            box-shadow: none;
+            cursor: not-allowed;
+            transform: none;
+        }
 
-        .cc-btn-ghost {
+        .cc-btn-ghost, .cc-btn-secondary {
             background: var(--cc-surface);
             color: var(--cc-text);
-            border: 1px solid var(--cc-border);
-            border-radius: 16px;
-            padding: 14px 28px;
-            font-weight: 500;
+            border: 1.5px solid var(--cc-border);
+            border-radius: 50px;
+            padding: 12px 24px;
+            font-weight: 700;
             cursor: pointer;
             backdrop-filter: blur(20px);
             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
-        .cc-btn-ghost:hover {
+        .cc-btn-ghost:hover, .cc-btn-secondary:hover {
             background: var(--cc-surface-hover);
-            border-color: rgba(255,255,255,0.15);
+            border-color: rgba(255,255,255,0.18);
             transform: translateY(-1px);
         }
+
+        .cc-btn-danger {
+            background: #ef4444;
+            color: #fff;
+            font-weight: 800;
+            border: none;
+            border-radius: 50px;
+            padding: 13px 26px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .cc-btn-danger:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(239,68,68,0.35); }
+        .cc-btn-danger:active { transform: translateY(0) scale(0.98); }
 
         /* === INPUTS === */
         .cc-input {
             width: 100%;
-            padding: 16px 20px;
-            background: rgba(255,255,255,0.04);
-            border: 1.5px solid rgba(255,255,255,0.08);
-            border-radius: 14px;
+            padding: 14px 16px;
+            background: var(--cc-field);
+            border: 1.5px solid var(--cc-border);
+            border-radius: 12px;
             color: var(--cc-text);
             font-size: 15px;
             transition: all 0.3s;
@@ -133,25 +167,26 @@
         .cc-input:focus {
             border-color: var(--cc-accent);
             box-shadow: 0 0 0 4px var(--cc-accent-glow), 0 4px 20px rgba(0,0,0,0.2);
-            background: rgba(255,255,255,0.06);
+            background: var(--cc-surface-hover);
         }
+        .cc-input.is-error, .cc-input[aria-invalid="true"] { border-color: #ef4444; }
 
         .cc-select {
             width: 100%;
-            padding: 16px 20px;
-            background: rgba(255,255,255,0.04);
-            border: 1.5px solid rgba(255,255,255,0.08);
-            border-radius: 14px;
+            padding: 14px 16px;
+            background: var(--cc-field);
+            border: 1.5px solid var(--cc-border);
+            border-radius: 12px;
             color: var(--cc-text);
             font-size: 15px;
             transition: all 0.3s;
             outline: none;
             appearance: none;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23666' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
             background-repeat: no-repeat;
             background-position: right 16px center;
         }
-        .cc-select option { background: #1a1145; color: #f0eef5; }
+        .cc-select option { background: #14113a; color: #ffffff; }
 
         /* === TAGS === */
         .cc-tag {

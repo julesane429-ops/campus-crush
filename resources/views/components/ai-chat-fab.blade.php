@@ -14,7 +14,7 @@
     {{-- Tooltip --}}
     <div id="ai-fab-tooltip"
          class="absolute bottom-full right-0 mb-2 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap pointer-events-none opacity-0 transition-opacity duration-200"
-         style="background: rgba(20,15,40,0.95); border: 1px solid rgba(255,94,108,0.3); color: #f0eef5;">
+         style="background: rgba(20,15,40,0.95); border: 1px solid rgba(255,94,108,0.3); color: #ffffff;">
         Chat IA 🤖
     </div>
 
@@ -38,7 +38,7 @@
 
         {{-- Point de notification pulsé (optionnel — retire si tu veux pas) --}}
         <span class="absolute -top-1 -right-1 w-3 h-3 rounded-full border-2"
-              style="background: #ffc145; border-color: #0c0a1a;
+              style="background: #ffc145; border-color: #0f0d2e;
                      animation: ai-fab-ping 2.5s cubic-bezier(0, 0, 0.2, 1) infinite;">
         </span>
     </a>

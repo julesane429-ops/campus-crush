@@ -11,11 +11,11 @@
     <script src="https://cdn.tailwindcss.com/3.4.17"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@200;300;400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
     <style>
         :root {
             --bg-0: #050310;
-            --bg-1: #0c0a1a;
+            --bg-1: #0f0d2e;
             --bg-2: #1a1145;
             --bg-3: #0f1a3a;
             --accent-1: #ff5e6c;
@@ -26,7 +26,7 @@
             --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
         }
 
-        * { font-family: 'Sora', -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+        * { font-family: 'Figtree', -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
 
         html { scroll-behavior: smooth; }
 
@@ -84,7 +84,7 @@
             box-shadow: 0 18px 50px -8px rgba(255,94,108,0.7), inset 0 1px 0 rgba(255,255,255,0.25);
         }
         .cc-btn-ghost {
-            background: rgba(255,255,255,0.04); color: #f0eef5;
+            background: rgba(255,255,255,0.04); color: #ffffff;
             border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
         }
@@ -147,7 +147,7 @@
             background:
                 radial-gradient(ellipse at top right, rgba(255,94,108,0.25) 0%, transparent 50%),
                 radial-gradient(ellipse at bottom left, rgba(168,85,247,0.18) 0%, transparent 50%),
-                linear-gradient(160deg, #0c0a1a 0%, #1a1145 40%, #0f1a3a 100%);
+                radial-gradient(120% 80% at 50% -10%, #1a1145 0%, #0f0d2e 55%, #120f38 100%);
         }
 
         /* ── Phone mockup wrapper for parallax ── */
@@ -433,7 +433,7 @@
                     <div class="flex-shrink-0 scale-in" data-parallax-tilt>
                         <div class="phone-wrap" style="animation: cardFloat 6s ease-in-out infinite;">
                             <svg width="280" height="560" viewBox="0 0 260 520" fill="none" xmlns="http://www.w3.org/2000/svg" class="max-w-full h-auto">
-                                <rect x="2" y="2" width="256" height="516" rx="42" fill="#0c0a1a" stroke="rgba(255,255,255,0.14)" stroke-width="2"/>
+                                <rect x="2" y="2" width="256" height="516" rx="42" fill="#0f0d2e" stroke="rgba(255,255,255,0.14)" stroke-width="2"/>
                                 <rect x="90" y="12" width="80" height="22" rx="11" fill="#1a1145"/>
                                 <circle cx="102" cy="23" r="4" fill="rgba(255,255,255,0.18)"/>
                                 <circle cx="158" cy="23" r="3" fill="rgba(255,255,255,0.12)"/>

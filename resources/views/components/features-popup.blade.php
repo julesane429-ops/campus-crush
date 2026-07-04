@@ -16,14 +16,14 @@
     align-items: center;
     justify-content: center;
     padding: 16px;
-    font-family: 'Sora', sans-serif;
+    font-family: 'Figtree', sans-serif;
 ">
     <div id="features-card" style="
         width: 100%; max-width: 380px;
         max-height: calc(100vh - 40px);
         border-radius: 28px;
         border: 1px solid rgba(255,255,255,0.09);
-        background: linear-gradient(160deg, #0c0a1a 0%, #1a1145 55%, #0f1a3a 100%);
+        background: radial-gradient(120% 80% at 50% -10%, #1a1145 0%, #0f0d2e 55%, #120f38 100%);
         position: relative;
         overflow: hidden;
         display: flex;

@@ -145,7 +145,7 @@ const ufrData  = @json($byUfr->pluck('total'));
 
 // Defaults communs
 Chart.defaults.color = 'rgba(255,255,255,0.35)';
-Chart.defaults.font.family = 'Sora, sans-serif';
+Chart.defaults.font.family = 'Figtree, sans-serif';
 Chart.defaults.font.size   = 10;
 
 const gridColor = 'rgba(255,255,255,0.05)';

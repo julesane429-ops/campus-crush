@@ -42,7 +42,7 @@
     align-items: center;
     justify-content: center;
     padding: 16px;
-    font-family: 'Sora', sans-serif;
+    font-family: 'Figtree', sans-serif;
 ">
     <div id="promo-card" style="
         width: 100%;
@@ -50,7 +50,7 @@
         border-radius: 24px;
         overflow: hidden;
         border: 1px solid rgba(255,255,255,0.09);
-        background: linear-gradient(160deg, #0c0a1a 0%, #1a1145 50%, #0f1a3a 100%);
+        background: radial-gradient(120% 80% at 50% -10%, #1a1145 0%, #0f0d2e 55%, #120f38 100%);
         position: relative;
         animation: promoIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
     ">

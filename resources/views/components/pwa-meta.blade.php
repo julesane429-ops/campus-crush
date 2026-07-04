@@ -7,7 +7,7 @@
 <link rel="apple-touch-icon" href="/images/icons/icon-192x192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="application-name" content="Campus Crush">
-<meta name="msapplication-TileColor" content="#0c0a1a">
+<meta name="msapplication-TileColor" content="#0f0d2e">
 <meta name="msapplication-TileImage" content="/images/icons/icon-144x144.png">
 
 {{-- ═══════════════════════════════════════════════════════════ --}}
@@ -31,14 +31,19 @@
    VARIABLES MODE CLAIR
 ══════════════════════════════════════════════════ */
 html.light {
-    --cc-bg:            #fff5f7;
-    --cc-surface:       rgba(255,255,255,0.82);
-    --cc-surface-hover: rgba(255,94,108,0.07);
-    --cc-border:        rgba(26,17,69,0.08);
-    --cc-text:          #1a1145;
-    --cc-text-muted:    rgba(26,17,69,0.45);
+    --cc-bg:            #fffbfa;
+    --cc-card:          #ffffff;
+    --cc-surface:       rgba(26,17,69,0.04);
+    --cc-surface-hover: rgba(26,17,69,0.07);
+    --cc-surface-high:  rgba(26,17,69,0.07);
+    --cc-field:         rgba(26,17,69,0.04);
+    --cc-border:        rgba(26,17,69,0.10);
+    --cc-text:          #160f2e;
+    --cc-text-light:    rgba(22,15,46,0.76);
+    --cc-text-muted:    rgba(22,15,46,0.54);
+    --cc-navbg:         rgba(255,251,250,0.72);
     --cc-accent-glow:   rgba(255,94,108,0.2);
-    --cc-gradient-3:    linear-gradient(160deg, #fff5f7 0%, #fdedf2 40%, #f4f0ff 100%);
+    --cc-gradient-3:    radial-gradient(120% 80% at 50% -10%, #fdeef1 0%, #fffbfa 52%, #f4eefe 100%);
 }
 
 /* ══════════════════════════════════════════════════
