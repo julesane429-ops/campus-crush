@@ -76,7 +76,7 @@
                     {{-- Photo --}}
                     <div class="relative aspect-[3/4]">
                         <img src="{{ $liker['photo'] }}" class="w-full h-full object-cover" alt="{{ e($liker['name']) }}" loading="lazy">
-                        <div class="absolute inset-0" style="background: linear-gradient(0deg, rgba(12,10,26,0.9) 0%, rgba(12,10,26,0.3) 40%, transparent 70%);"></div>
+                        <div class="absolute inset-0" style="background: linear-gradient(0deg, rgba(15,13,46,0.9) 0%, rgba(15,13,46,0.3) 40%, transparent 70%);"></div>
 
                         {{-- Info --}}
                         <div class="absolute bottom-0 left-0 right-0 p-3">
@@ -345,7 +345,7 @@
         wrap.innerHTML = `
             <div id="_ptr_circle" style="
                 width:40px; height:40px; border-radius:50%;
-                background: rgba(12,10,26,0.85);
+                background: rgba(15,13,46,0.85);
                 border: 2px solid rgba(255,94,108,0.25);
                 backdrop-filter: blur(12px);
                 display:flex; align-items:center; justify-content:center;

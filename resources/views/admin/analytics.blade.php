@@ -207,7 +207,7 @@ if (ctxUfr) {
                     'rgba(59,130,246,0.8)',
                     'rgba(236,72,153,0.8)',
                 ],
-                borderColor: 'rgba(12,10,26,0.8)',
+                borderColor: 'rgba(15,13,46,0.8)',
                 borderWidth: 2,
             }]
         },

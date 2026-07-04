@@ -424,10 +424,10 @@ $otherPhoto = $otherProfile?->photo_url ?? 'https://ui-avatars.com/api/?backgrou
     </div>
 
     {{-- PROFILE CARD MODAL --}}
-    <div id="profile-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-6" style="background:rgba(12,10,26,0.92); backdrop-filter:blur(20px);" onclick="if(event.target===this) this.classList.add('hidden')">
+    <div id="profile-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-6" style="background:rgba(15,13,46,0.92); backdrop-filter:blur(20px);" onclick="if(event.target===this) this.classList.add('hidden')">
         <div class="w-full max-w-[300px] rounded-[24px] overflow-hidden relative" style="aspect-ratio: 3/4.2; box-shadow: 0 20px 60px rgba(0,0,0,0.5);">
             <img src="{{ $otherPhoto }}" class="absolute inset-0 w-full h-full object-cover" alt="{{ e($other->name) }}" loading="eager" decoding="async">
-            <div class="absolute inset-0" style="background: linear-gradient(0deg, rgba(12,10,26,0.9) 0%, rgba(12,10,26,0.3) 35%, transparent 70%);"></div>
+            <div class="absolute inset-0" style="background: linear-gradient(0deg, rgba(15,13,46,0.9) 0%, rgba(15,13,46,0.3) 35%, transparent 70%);"></div>
             <div class="absolute bottom-0 left-0 right-0 p-5">
                 <div class="flex items-baseline gap-2 mb-1.5">
                     <h2 class="text-2xl font-bold text-white">{{ e($other->name) }}</h2>

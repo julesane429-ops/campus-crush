@@ -314,7 +314,7 @@ document.addEventListener('DOMContentLoaded', function () {
     function _patchInlineStyles(isLight) {
         /* Containers principaux : fond sombre codé en dur */
         var darkBgPatterns = [
-            'rgba(12,10,26',
+            'rgba(15,13,46',
             'rgba(10,8,22',
             'rgba(26,17,69',
             'rgba(0,0,0,0.92)',

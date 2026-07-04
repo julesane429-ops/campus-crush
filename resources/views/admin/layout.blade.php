@@ -117,7 +117,7 @@
 <body class="text-white min-h-screen">
 
     {{-- Mobile header --}}
-    <header class="md:hidden sticky top-0 z-40 flex items-center justify-between px-4 py-3" style="background: rgba(12,10,26,0.95); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255,255,255,0.05);">
+    <header class="md:hidden sticky top-0 z-40 flex items-center justify-between px-4 py-3" style="background: rgba(15,13,46,0.95); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255,255,255,0.05);">
         <button id="menu-toggle" class="p-2 rounded-xl hover:bg-white/5 active:scale-95 transition">
             <svg class="w-5 h-5 text-white/60" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                 <path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16" />
@@ -137,7 +137,7 @@
     <div class="flex min-h-screen">
 
         {{-- Sidebar --}}
-        <aside id="sidebar" class="sidebar w-64 flex-shrink-0 h-screen sticky top-0 flex flex-col" style="background: rgba(12,10,26,0.98); border-right: 1px solid rgba(255,255,255,0.05);">
+        <aside id="sidebar" class="sidebar w-64 flex-shrink-0 h-screen sticky top-0 flex flex-col" style="background: rgba(15,13,46,0.98); border-right: 1px solid rgba(255,255,255,0.05);">
 
             {{-- Logo --}}
             <div class="px-5 py-5 flex items-center gap-2.5 border-b border-white/5">

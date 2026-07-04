@@ -10,7 +10,7 @@
 <div id="features-overlay" style="
     display: none;
     position: fixed; inset: 0; z-index: 99999;
-    background: rgba(12,10,26,0.90);
+    background: rgba(15,13,46,0.90);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
     align-items: center;

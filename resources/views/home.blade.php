@@ -92,10 +92,9 @@
 
         /* ── Glass cards ── */
         .glass-card {
-            background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.015));
-            border: 1px solid rgba(255,255,255,0.07);
-            backdrop-filter: blur(24px);
-            -webkit-backdrop-filter: blur(24px);
+            background: var(--cc-card, #14113a);
+            border: 1px solid rgba(255,255,255,0.10);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.28);
             transition: all 0.6s var(--ease-apple);
             will-change: transform;
         }
@@ -486,9 +485,9 @@
                                         <stop offset="100%" stop-color="#3b1a3a"/>
                                     </linearGradient>
                                     <linearGradient id="infoGrad" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="0%" stop-color="rgba(12,10,26,0)"/>
-                                        <stop offset="40%" stop-color="rgba(12,10,26,0.85)"/>
-                                        <stop offset="100%" stop-color="rgba(12,10,26,0.98)"/>
+                                        <stop offset="0%" stop-color="rgba(15,13,46,0)"/>
+                                        <stop offset="40%" stop-color="rgba(15,13,46,0.85)"/>
+                                        <stop offset="100%" stop-color="rgba(15,13,46,0.98)"/>
                                     </linearGradient>
                                     <linearGradient id="likeBtn" x1="0" y1="0" x2="1" y2="1">
                                         <stop offset="0%" stop-color="#ff5e6c"/>
@@ -525,7 +524,7 @@
             <div class="max-w-4xl mx-auto">
                 <p class="eyebrow text-center mb-8 reveal">La communauté Campus Crush</p>
                 <div class="grid grid-cols-3 gap-2 sm:gap-4 rounded-3xl p-6 sm:p-10 reveal scale-in"
-                     style="background: linear-gradient(135deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01)); border: 1px solid rgba(255,255,255,0.06); backdrop-filter: blur(20px);">
+                     style="background: var(--cc-card, #14113a); border: 1px solid rgba(255,255,255,0.10); box-shadow: 0 20px 50px rgba(0,0,0,0.28);">
                     <div class="text-center">
                         <div class="stat-number ticker">{{ $stats['users'] }}</div>
                         <p class="text-[11px] sm:text-xs text-white/40 mt-2 font-medium uppercase tracking-wider">Étudiants</p>

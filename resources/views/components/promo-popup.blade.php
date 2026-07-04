@@ -36,7 +36,7 @@
 <div id="promo-overlay" style="
     display: none;
     position: fixed; inset: 0; z-index: 99999;
-    background: rgba(12,10,26,0.88);
+    background: rgba(15,13,46,0.88);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     align-items: center;

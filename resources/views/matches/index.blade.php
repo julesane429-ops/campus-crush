@@ -125,7 +125,7 @@ style="animation-delay: {{ $delay }}s">
     wrap.innerHTML = `
         <div id="_ptr_circle" style="
             width:40px; height:40px; border-radius:50%;
-            background: rgba(12,10,26,0.85);
+            background: rgba(15,13,46,0.85);
             border: 2px solid rgba(255,94,108,0.25);
             backdrop-filter: blur(12px);
             display:flex; align-items:center; justify-content:center;

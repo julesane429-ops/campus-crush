@@ -79,7 +79,7 @@
                 {{-- Photo --}}
                 <div class="relative" style="aspect-ratio: 3/3.5;">
                     <img src="{{ $profile->photo_url }}" class="w-full h-full object-cover" alt="{{ e($user->name) }}">
-                    <div class="absolute inset-0" style="background: linear-gradient(0deg, rgba(12,10,26,0.95) 0%, rgba(12,10,26,0.4) 40%, transparent 70%);"></div>
+                    <div class="absolute inset-0" style="background: linear-gradient(0deg, rgba(15,13,46,0.95) 0%, rgba(15,13,46,0.4) 40%, transparent 70%);"></div>
 
                     {{-- Badge --}}
                     @if($profile->badge)

@@ -640,7 +640,7 @@
     {{-- FILTER MODAL --}}
     {{-- ═══════════════════════════════ --}}
     <div id="filter-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center">
-        <div class="modal-overlay absolute inset-0" style="background:rgba(12,10,26,0.8); backdrop-filter:blur(10px);" onclick="closeFilter()"></div>
+        <div class="modal-overlay absolute inset-0" style="background:rgba(15,13,46,0.8); backdrop-filter:blur(10px);" onclick="closeFilter()"></div>
         <div class="modal-content relative w-full max-w-md mx-4 mb-4 sm:mb-0 rounded-3xl p-6" style="background: linear-gradient(135deg, rgba(26,17,69,0.98), rgba(15,26,58,0.98)); border: 1px solid rgba(255,255,255,0.08);">
             <div class="flex items-center justify-between mb-6">
                 <h2 class="text-lg font-bold">Filtres</h2>

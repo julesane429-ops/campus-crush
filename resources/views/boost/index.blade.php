@@ -151,7 +151,7 @@
                 Actif jusqu'au {{ $boostedUntil->format('d/m/Y à H:i') }}
             </p>
         </div>
-        <a href="{{ route('swipe') }}" class="block w-full py-4 rounded-2xl text-center font-semibold text-white fade-up d1" style="background:linear-gradient(135deg,#ff5e6c,#ff8a5c);">
+        <a href="{{ route('swipe') }}" class="block w-full py-4 rounded-full text-center font-extrabold text-white fade-up d1" style="background:linear-gradient(135deg,#ff5e6c,#ff8a5c);box-shadow:0 8px 22px rgba(255,94,108,0.4);">
             Retour au swipe →
         </a>
 
