@@ -51,8 +51,9 @@
     <body class="antialiased">
         <div class="min-h-screen flex flex-col sm:justify-center items-center pt-8 sm:pt-0 px-4">
             <a href="/" class="flex items-center gap-3 mb-8">
-                <span class="w-11 h-11 rounded-[13px] flex items-center justify-center text-xl"
-                      style="background:linear-gradient(135deg,#ff5e6c,#ff8a5c 55%,#ffc145);box-shadow:0 8px 22px rgba(255,94,108,0.4)">💘</span>
+                <img src="/images/icons/icon-192x192.png" alt="Campus Crush"
+                     class="w-11 h-11 rounded-[13px] object-cover" style="box-shadow:0 8px 22px rgba(255,94,108,0.4)">
+
                 <span class="text-2xl font-black tracking-tight">Campus <span class="cc-gradient-text">Crush</span></span>
             </a>
 

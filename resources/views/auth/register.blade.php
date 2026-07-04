@@ -54,11 +54,8 @@
 
         {{-- Logo --}}
         <div class="text-center mb-6 fade-up">
-            <div class="inline-flex w-14 h-14 rounded-2xl items-center justify-center mb-2.5" style="background: linear-gradient(135deg, rgba(255,94,108,0.15), rgba(255,193,69,0.1)); border: 1px solid rgba(255,94,108,0.15);">
-                <svg class="w-7 h-7" fill="url(#lg2)" viewBox="0 0 24 24">
-                    <defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff5e6c"/><stop offset="100%" stop-color="#ffc145"/></linearGradient></defs>
-                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-                </svg>
+            <div class="inline-flex w-14 h-14 rounded-2xl items-center justify-center mb-2.5 overflow-hidden" style="box-shadow: 0 8px 22px rgba(255,94,108,0.4);">
+                <img src="/images/icons/icon-192x192.png" alt="Campus Crush" class="w-full h-full object-cover">
             </div>
             <h1 class="text-lg font-bold cc-gradient-text">Campus Crush</h1>
         </div>

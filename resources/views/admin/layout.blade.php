@@ -144,7 +144,8 @@
 
             {{-- Logo --}}
             <div class="px-5 py-5 flex items-center gap-2.5 border-b border-white/5">
-                <span class="text-xl">🔥</span>
+                <img src="/images/icons/icon-192x192.png" alt="Campus Crush" class="w-8 h-8 rounded-lg object-cover">
+
                 <div>
                     <h1 class="text-sm font-bold cc-gradient-text">Campus Crush</h1>
                     <p class="text-[9px] text-white/20 uppercase tracking-widest cc-mono">Admin Panel</p>

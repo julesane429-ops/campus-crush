@@ -350,11 +350,8 @@
         <nav id="navbar" class="sticky top-0 z-50 transition-all duration-500" style="background: rgba(7,5,18,0); border-bottom: 1px solid transparent;">
             <div class="max-w-6xl mx-auto px-5 py-4 flex justify-between items-center">
                 <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl flex items-center justify-center shadow-lg" style="background: linear-gradient(135deg,#ff5e6c,#ffc145); box-shadow: 0 8px 22px -8px rgba(255,94,108,0.6);">
-                        <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-                        </svg>
-                    </div>
+                    <img src="/images/icons/icon-192x192.png" alt="Campus Crush" class="w-9 h-9 rounded-xl object-cover shadow-lg" style="box-shadow: 0 8px 22px -8px rgba(255,94,108,0.6);">
+
                     <span class="font-bold text-lg tracking-tight">Campus Crush</span>
                 </div>
                 <div class="flex items-center gap-2 sm:gap-3">
