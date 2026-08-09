@@ -26,8 +26,10 @@ class ReviewController extends Controller
 
         $review = Review::updateOrCreate(
             ['user_id' => $user->id],
-            ['rating' => $request->rating, 'comment' => $request->comment, 'status' => 'pending', 'is_featured' => false],
+            ['rating' => $request->rating, 'comment' => $request->comment],
         );
+        $created = $review->wasRecentlyCreated;
+        $review->markPending(); // repasse en file de modération si modifié
 
         $created = $review->wasRecentlyCreated;
         return response()->json(

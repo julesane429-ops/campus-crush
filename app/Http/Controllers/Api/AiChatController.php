@@ -187,7 +187,7 @@ class AiChatController extends Controller
 
         // Mode simulation
         $payment->update(['status' => 'completed']);
-        $user->update(['ai_chat_unlocked' => true, 'ai_chat_unlocked_at' => now()]);
+        $user->unlockAiChat();
 
         return response()->json(['method' => 'simulation', 'message' => 'IA débloquée (simulation) !']);
     }

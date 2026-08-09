@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('title', 'Conseils de sécurité')
+
 @section('content')
 <div class="cc-bg-main cc-bg-noise min-h-screen flex justify-center">
 <div class="relative z-10 w-full max-w-2xl text-white px-5 py-8">

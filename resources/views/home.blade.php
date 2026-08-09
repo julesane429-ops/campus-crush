@@ -8,9 +8,7 @@
     <title>Campus Crush — Rencontres Universitaires au Sénégal</title>
     <meta name="description" content="L'appli de rencontres exclusivement conçue pour les étudiants sénégalais. Swipe, match et discute avec des étudiants de ton campus.">
     <meta name="theme-color" content="#070512">
-    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/js/landing.js'])
     <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -350,7 +348,7 @@
         <nav id="navbar" class="sticky top-0 z-50 transition-all duration-500" style="background: rgba(7,5,18,0); border-bottom: 1px solid transparent;">
             <div class="max-w-6xl mx-auto px-5 py-4 flex justify-between items-center">
                 <div class="flex items-center gap-2.5">
-                    <img src="/images/icons/icon-192x192.png" alt="Campus Crush" class="w-9 h-9 rounded-xl object-cover shadow-lg" style="box-shadow: 0 8px 22px -8px rgba(255,94,108,0.6);">
+                    <img src="/images/icons/icon-192x192.png" alt="Campus Crush" class="cc-vt-logo w-9 h-9 rounded-xl object-cover shadow-lg" style="box-shadow: 0 8px 22px -8px rgba(255,94,108,0.6);">
 
                     <span class="font-bold text-lg tracking-tight">Campus Crush</span>
                 </div>
@@ -762,169 +760,5 @@
     @include('components.pwa-install-banner')
     @include('components.promo-popup')
 
-    <script>
-    (function() {
-        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const supportsHover = window.matchMedia('(hover: hover)').matches;
-
-        if (prefersReducedMotion) {
-            document.querySelectorAll('.reveal, .scale-in').forEach(el => el.classList.add('is-visible'));
-            return;
-        }
-
-        if (window.gsap && window.ScrollTrigger) {
-            gsap.registerPlugin(ScrollTrigger);
-            gsap.config({ nullTargetWarn: false });
-
-            // ── Reveal — replaces IntersectionObserver, scrubbed easing ──
-            gsap.utils.toArray('.reveal').forEach((el) => {
-                const i = parseFloat(el.style.getPropertyValue('--i')) || 0;
-                gsap.to(el, {
-                    opacity: 1,
-                    y: 0,
-                    duration: 0.9,
-                    delay: Math.min(i * 0.06, 0.4),
-                    ease: 'expo.out',
-                    scrollTrigger: { trigger: el, start: 'top 88%', toggleActions: 'play none none none' },
-                });
-            });
-
-            gsap.utils.toArray('.scale-in').forEach((el) => {
-                gsap.to(el, {
-                    opacity: 1,
-                    scale: 1,
-                    duration: 1.1,
-                    ease: 'expo.out',
-                    scrollTrigger: { trigger: el, start: 'top 85%' },
-                });
-            });
-
-            // ── Hero parallax: orbs scrub with scroll ──
-            gsap.utils.toArray('[data-parallax]').forEach((orb) => {
-                const speed = parseFloat(orb.dataset.parallax) || 0.3;
-                gsap.to(orb, {
-                    y: () => -window.innerHeight * speed,
-                    ease: 'none',
-                    scrollTrigger: {
-                        trigger: '#hero', start: 'top top', end: 'bottom top', scrub: 0.6,
-                    },
-                });
-            });
-
-            // ── Phone: lifts + scales subtly during hero scroll ──
-            const phoneTarget = document.querySelector('[data-parallax-tilt]');
-            if (phoneTarget) {
-                gsap.to(phoneTarget, {
-                    y: -60, scale: 0.94, ease: 'none',
-                    scrollTrigger: {
-                        trigger: '#hero', start: 'top top', end: 'bottom top', scrub: 0.5,
-                    },
-                });
-            }
-
-            // ── Sticky cards: scale + opacity drive ──
-            gsap.utils.toArray('.sticky-card').forEach((card) => {
-                gsap.fromTo(card,
-                    { opacity: 0.3, scale: 0.94 },
-                    {
-                        opacity: 1, scale: 1, ease: 'power2.out',
-                        scrollTrigger: { trigger: card, start: 'top 80%', end: 'top 40%', scrub: true },
-                    },
-                );
-            });
-
-            // ── Number tickers (stats) ──
-            gsap.utils.toArray('.ticker').forEach((el) => {
-                const target = el.textContent.trim();
-                const num = parseInt(target.replace(/[^\d]/g, ''), 10);
-                if (!Number.isFinite(num)) return;
-                const suffix = target.replace(/[\d\s]/g, '');
-                const obj = { v: 0 };
-                gsap.to(obj, {
-                    v: num,
-                    duration: 1.6,
-                    ease: 'power3.out',
-                    onUpdate: () => { el.textContent = Math.round(obj.v).toLocaleString('fr-FR') + suffix; },
-                    scrollTrigger: { trigger: el, start: 'top 90%', once: true },
-                });
-            });
-
-            // ── Word-reveal hero (keynote-style line drop-in) ──
-            gsap.utils.toArray('.word-reveal > span').forEach((span, i) => {
-                gsap.to(span, {
-                    y: 0,
-                    duration: 1,
-                    delay: 0.1 + i * 0.08,
-                    ease: 'expo.out',
-                });
-            });
-
-            // ── Phone tilt on cursor (3D) ──
-            if (phoneTarget && supportsHover) {
-                const inner = phoneTarget.querySelector('.phone-wrap');
-                const qx = gsap.quickTo(inner, 'rotationY', { duration: 0.6, ease: 'expo.out' });
-                const qy = gsap.quickTo(inner, 'rotationX', { duration: 0.6, ease: 'expo.out' });
-                phoneTarget.addEventListener('mousemove', (e) => {
-                    const rect = phoneTarget.getBoundingClientRect();
-                    const cx = rect.left + rect.width / 2;
-                    const cy = rect.top + rect.height / 2;
-                    qx(((e.clientX - cx) / rect.width) * 12);
-                    qy(((e.clientY - cy) / rect.height) * -10);
-                });
-                phoneTarget.addEventListener('mouseleave', () => { qx(0); qy(0); });
-                gsap.set(inner, { transformPerspective: 1000, transformStyle: 'preserve-3d' });
-            }
-
-            // ── Magnetic CTA buttons ──
-            if (supportsHover) {
-                document.querySelectorAll('.cc-btn-primary').forEach((btn) => {
-                    btn.classList.add('magnetic');
-                    const qx = gsap.quickTo(btn, 'x', { duration: 0.5, ease: 'expo.out' });
-                    const qy = gsap.quickTo(btn, 'y', { duration: 0.5, ease: 'expo.out' });
-                    btn.addEventListener('mousemove', (e) => {
-                        const r = btn.getBoundingClientRect();
-                        qx((e.clientX - r.left - r.width / 2) * 0.25);
-                        qy((e.clientY - r.top - r.height / 2) * 0.35);
-                    });
-                    btn.addEventListener('mouseleave', () => { qx(0); qy(0); });
-                });
-            }
-        } else {
-            // Fallback if GSAP fails to load
-            document.querySelectorAll('.reveal, .scale-in').forEach(el => el.classList.add('is-visible'));
-        }
-
-        // ── Cursor spotlight (vanilla, doesn't need GSAP) ──
-        if (supportsHover) {
-            document.querySelectorAll('.spotlight-host').forEach((host) => {
-                host.addEventListener('mousemove', (e) => {
-                    const r = host.getBoundingClientRect();
-                    host.style.setProperty('--mx', (e.clientX - r.left) + 'px');
-                    host.style.setProperty('--my', (e.clientY - r.top) + 'px');
-                });
-            });
-        }
-
-        // ── Navbar scroll-state (frosted glass when scrolled) ────
-        const navbar = document.getElementById('navbar');
-        if (navbar) {
-            const onScroll = () => {
-                if (window.scrollY > 20) {
-                    navbar.style.background = 'rgba(7,5,18,0.78)';
-                    navbar.style.backdropFilter = 'blur(24px)';
-                    navbar.style.webkitBackdropFilter = 'blur(24px)';
-                    navbar.style.borderBottomColor = 'rgba(255,255,255,0.06)';
-                } else {
-                    navbar.style.background = 'rgba(7,5,18,0)';
-                    navbar.style.backdropFilter = 'none';
-                    navbar.style.webkitBackdropFilter = 'none';
-                    navbar.style.borderBottomColor = 'transparent';
-                }
-            };
-            window.addEventListener('scroll', onScroll, { passive: true });
-            onScroll();
-        }
-    })();
-    </script>
 </body>
 </html>

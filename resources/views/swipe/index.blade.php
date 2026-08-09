@@ -7,7 +7,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     @include('components.pwa-meta')
     <title>Campus Crush</title>
-    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/js/match-scene.js'])
     <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         * {
@@ -36,6 +36,29 @@
             max-width: 340px;
             aspect-ratio: 3/4.2;
             margin: 0 auto;
+            /* Sans perspective sur le parent, un rotateY n'est qu'un
+               aplatissement : c'est elle qui rend l'inclinaison volumétrique. */
+            perspective: 1100px;
+        }
+
+        /* Reflet spéculaire : une bande lumineuse qui balaie la carte selon
+           l'angle du doigt. Le décalage est piloté en JS via --gloss (-1 → 1),
+           ce qui donne l'impression d'une surface vitrée qui capte la lumière
+           plutôt qu'une image plate qui bouge. */
+        .swipe-card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            opacity: var(--gloss-opacity, 0);
+            background: linear-gradient(
+                calc(105deg + var(--gloss, 0) * 25deg),
+                transparent 35%,
+                rgba(255, 255, 255, 0.16) calc(50% + var(--gloss, 0) * 26%),
+                transparent 65%
+            );
+            transition: opacity 0.35s ease;
         }
 
         .swipe-card {
@@ -366,16 +389,19 @@
             }
         }
 
+        /* Trajectoires en arc + battement : cf. app.css (ccMatchArc*, ccMatchHeartbeat) */
         .match-photo-left {
-            animation: photoSlideLeft 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+            animation: ccMatchArcLeft 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
         }
 
         .match-photo-right {
-            animation: photoSlideRight 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+            animation: ccMatchArcRight 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
         }
 
         .match-heart {
-            animation: heartBounce 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.5s both;
+            animation:
+                heartBounce 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.5s both,
+                ccMatchHeartbeat 2.6s ease-in-out 1.3s infinite;
         }
 
         .match-title {
@@ -445,17 +471,22 @@
             {{-- ── EMPTY STATE ── --}}
             <div id="empty-state" class="hidden absolute inset-0 flex flex-col items-center justify-center text-center px-8">
 
-                {{-- Icône flottante --}}
-                <div class="w-24 h-24 rounded-3xl flex items-center justify-center mb-6 empty-float"
-                    style="background: linear-gradient(135deg, rgba(255,94,108,0.08), rgba(168,85,247,0.08));
-                border: 1px solid rgba(255,255,255,0.06);
-                box-shadow: 0 20px 50px rgba(0,0,0,0.2);">
-                    <span class="text-5xl">🌙</span>
+                {{-- Illustration + accroche : composant partagé (6 écrans) --}}
+                <div class="cc-empty-art mb-6" aria-hidden="true">
+                    <svg viewBox="0 0 160 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="44" y="34" width="72" height="72" rx="14"
+                              stroke="currentColor" stroke-opacity=".22" stroke-width="2" stroke-dasharray="6 6" fill="none"/>
+                        <rect x="52" y="26" width="56" height="16" rx="8" fill="currentColor" fill-opacity=".08"/>
+                        <path d="M104 22a13 13 0 1 0 12 12 10 10 0 0 1-12-12z" fill="#ffc145" fill-opacity=".85"/>
+                        <circle cx="60" cy="70" r="2.5" fill="#ff5e6c" opacity=".55"/>
+                        <circle cx="80" cy="82" r="2" fill="#a855f7" opacity=".5"/>
+                        <circle cx="98" cy="66" r="2" fill="#ffc145" opacity=".5"/>
+                    </svg>
                 </div>
 
                 <h3 class="text-2xl font-extrabold text-white/80 mb-2">Tu as tout swipé !</h3>
-                <p class="text-white/30 text-sm leading-relaxed mb-8 max-w-[220px]">
-                    De nouveaux étudiants rejoignent Campus Crush chaque jour
+                <p class="text-white/30 text-sm leading-relaxed mb-8 max-w-[230px]">
+                    De nouveaux étudiants rejoignent Campus Crush chaque jour.<br>Reviens ce soir.
                 </p>
 
                 {{-- Actions --}}
@@ -900,6 +931,9 @@ ${profile.badge === 'queen'
         // ═══════════════════════════════════════════
         // DRAG / TOUCH HANDLING
         // ═══════════════════════════════════════════
+        // Borne une valeur — utilisé pour plafonner l'inclinaison 3D des cartes.
+        const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
+
         function attachDrag(card) {
             card.addEventListener('touchstart', onDragStart, {
                 passive: true
@@ -920,11 +954,27 @@ ${profile.badge === 'queen'
         function onDragMove(e) {
             if (!isDragging || !activeCard) return;
             const clientX = e.type === 'touchmove' ? e.touches[0].clientX : e.clientX;
+            const clientY = e.type === 'touchmove' ? e.touches[0].clientY : e.clientY;
             currentDragX = clientX - startX;
+            const dragY = clientY - startY;
             const rotation = currentDragX * 0.08;
             const absX = Math.abs(currentDragX);
 
-            activeCard.style.transform = 'translateX(' + currentDragX + 'px) rotate(' + rotation + 'deg)';
+            // ── Inclinaison 3D réelle ──
+            // rotateY suit l'horizontale (la carte « se tourne » vers la
+            // direction du geste), rotateX suit la verticale (elle bascule vers
+            // l'avant ou l'arrière). Les angles sont bornés : au-delà d'une
+            // dizaine de degrés la photo se déforme et l'effet vire au gadget.
+            const tiltY = clamp(currentDragX * 0.05, -12, 12);
+            const tiltX = clamp(-dragY * 0.04, -8, 8);
+
+            activeCard.style.transform =
+                'translateX(' + currentDragX + 'px) rotate(' + rotation + 'deg)' +
+                ' rotateY(' + tiltY + 'deg) rotateX(' + tiltX + 'deg)';
+
+            // Le reflet suit l'angle et n'apparaît qu'une fois la carte engagée.
+            activeCard.style.setProperty('--gloss', (tiltY / 12).toFixed(3));
+            activeCard.style.setProperty('--gloss-opacity', Math.min(absX / 90, 1).toFixed(3));
 
             // Show stamps
             const likeStamp = activeCard.querySelector('.stamp-like');
@@ -970,6 +1020,8 @@ ${profile.badge === 'queen'
                 // Spring back
                 activeCard.classList.add('spring-back');
                 activeCard.style.transform = '';
+                activeCard.style.setProperty('--gloss', '0');
+                activeCard.style.setProperty('--gloss-opacity', '0');
                 const likeStamp = activeCard.querySelector('.stamp-like');
                 const nopeStamp = activeCard.querySelector('.stamp-nope');
                 if (likeStamp) likeStamp.classList.remove('visible');
@@ -1061,6 +1113,10 @@ ${profile.badge === 'queen'
                         setTimeout(() => {
                             matchPopup.classList.remove('hidden');
                             launchConfetti();
+                            // Onde de choc + fontaine de cœurs, déclenchées au
+                            // moment exact où les deux avatars se rejoignent
+                            // (0,15 s de délai + 0,62 s d'arc ≈ 0,75 s).
+                            setTimeout(() => window.ccPlayMatchScene?.(), 750);
                         }, 400);
                     }
                 } catch (e) {
@@ -1142,7 +1198,10 @@ ${profile.badge === 'queen'
         // ═══════════════════════════════════════════
         // MATCH POPUP
         // ═══════════════════════════════════════════
-        document.getElementById('keep-swiping').addEventListener('click', () => matchPopup.classList.add('hidden'));
+        document.getElementById('keep-swiping').addEventListener('click', () => {
+            matchPopup.classList.add('hidden');
+            document.querySelector('.cc-match-canvas')?.remove();
+        });
         document.getElementById('send-message').addEventListener('click', () => {
             matchPopup.classList.add('hidden');
             if (currentMatchId) window.location.href = '/messages/' + currentMatchId;

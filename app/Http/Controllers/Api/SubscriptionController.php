@@ -107,12 +107,11 @@ class SubscriptionController extends Controller
                 $notes  = $payment->notes ?? '';
 
                 if (str_contains($notes, 'ai_chat')) {
-                    \App\Models\User::find($userId)?->update(['ai_chat_unlocked' => true, 'ai_chat_unlocked_at' => now()]);
+                    \App\Models\User::find($userId)?->unlockAiChat();
                 } elseif (str_contains($notes, 'boost')) {
                     $profile = \App\Models\Profile::where('user_id', $userId)->first();
                     if ($profile) {
-                        $from = ($profile->boosted_until && $profile->boosted_until->isFuture()) ? $profile->boosted_until : now();
-                        $profile->update(['boosted_until' => $from->addHours(24)]);
+                        $profile->boostForHours(24);
                     }
                 } else {
                     $sub = \App\Models\Subscription::where('user_id', $userId)->latest()->first();

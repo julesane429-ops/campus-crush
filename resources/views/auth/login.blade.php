@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     @include('components.pwa-meta')
     <title>Campus Crush - Connexion</title>
-    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         * { font-family: 'Figtree', system-ui, -apple-system, sans-serif; box-sizing: border-box; }
@@ -33,8 +33,10 @@
 
         {{-- Logo --}}
         <div class="text-center mb-8 fade-up">
+            {{-- cc-vt-logo : nom de transition partagé avec la landing et l'inscription.
+                 Le logo se déplace d'une page à l'autre au lieu de clignoter. --}}
             <div class="logo-pulse inline-flex w-16 h-16 rounded-3xl items-center justify-center mb-3 overflow-hidden" style="box-shadow: 0 8px 22px rgba(255,94,108,0.4);">
-                <img src="/images/icons/icon-192x192.png" alt="Campus Crush" class="w-full h-full object-cover">
+                <img src="/images/icons/icon-192x192.png" alt="Campus Crush" class="cc-vt-logo w-full h-full object-cover">
             </div>
             <h1 class="text-xl font-bold cc-gradient-text">Campus Crush</h1>
             <p class="text-sm text-white/30 mt-1">Rencontres universitaires</p>

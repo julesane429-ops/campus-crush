@@ -8,9 +8,10 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\Rules\Password as PasswordRule;
 
 class AuthController extends Controller
 {
@@ -19,7 +20,7 @@ class AuthController extends Controller
         $validated = $request->validate([
             'prenom'   => 'required|string|max:255',
             'email'    => 'required|email|unique:users,email',
-            'password' => ['required', 'confirmed', Password::min(8)],
+            'password' => ['required', 'confirmed', PasswordRule::min(8)],
             'terms' => 'required|accepted',
         ]);
 
@@ -114,6 +115,31 @@ class AuthController extends Controller
         return response()->json(['message' => 'Déconnecté avec succès.']);
     }
 
+    /**
+     * Envoi du lien de réinitialisation depuis le mobile.
+     *
+     * Réutilise le broker Laravel (même tokens, même expiration, même email que
+     * le web) — le mobile n'a plus besoin d'ouvrir le navigateur.
+     *
+     * Réponse volontairement identique que l'email existe ou non : sinon
+     * l'endpoint devient un oracle d'énumération de comptes.
+     */
+    public function forgotPassword(Request $request): JsonResponse
+    {
+        $request->validate(['email' => ['required', 'email']]);
+
+        $status = Password::sendResetLink($request->only('email'));
+
+        if (! in_array($status, [Password::RESET_LINK_SENT, Password::INVALID_USER], true)) {
+            // Vraie panne (SMTP down, throttle du broker) : on le dit.
+            return response()->json(['message' => __($status)], 422);
+        }
+
+        return response()->json([
+            'message' => 'Si un compte existe pour cet email, un lien de réinitialisation vient d\'être envoyé.',
+        ]);
+    }
+
     public function me(Request $request): JsonResponse
     {
         $user = $request->user()->load('profile.universityModel', 'subscription');
@@ -126,13 +152,12 @@ class AuthController extends Controller
         $profile = $user->relationLoaded('profile') ? $user->profile : null;
         $sub     = $user->relationLoaded('subscription') ? $user->subscription : null;
 
-        return [
+        $payload = [
             'id'                  => $user->id,
             'name'                => $user->name,
             'email'               => $user->email,
             'slug'                => $user->slug,
             'referral_code'       => $user->referral_code,
-            'is_admin'            => $user->is_admin,
             'streak_days'         => $user->streak_days,
             'streak_badge'        => $user->streak_badge,
             'ai_chat_unlocked'    => $user->ai_chat_unlocked,
@@ -162,5 +187,14 @@ class AuthController extends Controller
                 'ends_at'         => ($sub->status === 'trial' ? $sub->trial_ends_at : $sub->ends_at)?->toISOString(),
             ] : null,
         ];
+
+        // `is_admin` n'est émis que pour un admin : sur un compte normal la clé
+        // est totalement absente de la réponse. Le mobile route sur l'espace
+        // admin via `data.is_admin === true`, ce qui reste vrai.
+        if ($user->is_admin) {
+            $payload['is_admin'] = true;
+        }
+
+        return $payload;
     }
 }

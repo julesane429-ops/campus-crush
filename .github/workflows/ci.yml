@@ -1,0 +1,82 @@
+name: CI
+
+# Objectif : qu'aucune PR ne parte en preview sans que les flux d'argent, les
+# verrous de sécurité et le build front soient passés au vert. Trois jobs
+# indépendants — un échec de lint ne doit pas masquer un échec de test.
+
+on:
+  push:
+    branches: [main, redesign, 'lot*']
+  pull_request:
+    branches: [main]
+
+concurrency:
+  # Une nouvelle poussée annule le run précédent de la même branche : inutile de
+  # payer des minutes pour un commit déjà remplacé.
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Laravel — tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          # gd : ImageCompressor en dépend, et c'est lui qui supprime les EXIF/GPS.
+          # Sans gd, l'upload est refusé (fail-closed) — le test doit le voir.
+          extensions: mbstring, pdo, pdo_sqlite, sqlite3, gd, bcmath
+          coverage: none
+
+      - name: Cache Composer
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache
+          key: composer-${{ hashFiles('**/composer.lock') }}
+          restore-keys: composer-
+
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Prepare environment
+        run: |
+          cp .env.example .env || true
+          php artisan key:generate
+
+      - name: Run tests
+        run: php artisan test
+
+  frontend:
+    name: Vite — build
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci
+
+      # Le build échoue si une vue référence une entrée absente du manifeste
+      # Vite : c'est le filet qui rattrape un `@vite('…')` oublié dans
+      # vite.config.js après l'ajout d'un module.
+      - name: Build assets
+        run: npm run build
+
+      - name: Vérifier qu'aucun CDN n'est réintroduit
+        # La sortie des CDN (Lot 2) est ce qui permet une CSP sans 'unsafe-eval'.
+        # Un seul <script src="https://cdn…"> réintroduit la rendrait caduque.
+        run: |
+          if grep -rn "cdn.tailwindcss.com\|cdnjs.cloudflare.com\|js.pusher.com" resources/views/; then
+            echo "::error::Un script CDN a été réintroduit dans les vues — voir resources/js/ pour bundler la dépendance."
+            exit 1
+          fi
+          echo "Aucun CDN dans les vues."

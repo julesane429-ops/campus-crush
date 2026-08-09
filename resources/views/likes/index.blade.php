@@ -6,7 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     @include('components.pwa-meta')
     <title>Campus Crush - Qui t'a liké</title>
-    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
     <style>
         * { font-family: 'Figtree', sans-serif; box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -100,21 +100,13 @@
             </div>
             @else
             {{-- Empty state --}}
-            <div class="flex flex-col items-center justify-center py-12 text-center fade-up" style="animation-delay:0.15s">
-                <div class="w-24 h-24 rounded-3xl flex items-center justify-center mb-6 empty-float"
-                     style="background: linear-gradient(135deg, rgba(255,94,108,0.10), rgba(168,85,247,0.10)); border: 1px solid rgba(255,94,108,0.12);">
-                    <span class="text-5xl">💫</span>
-                </div>
-                <h3 class="text-xl font-bold text-white/80 mb-2">Plus de likes en attente !</h3>
-                <p class="text-sm text-white/30 max-w-[260px] leading-relaxed mb-8">
-                    Tous les profils ont été traités.<br>Continue à swiper pour décrocher ton crush !
-                </p>
-                <a href="{{ route('swipe') }}"
-                   class="px-8 py-3.5 rounded-2xl text-sm font-semibold text-white active:scale-95 transition"
-                   style="background: linear-gradient(135deg, #ff5e6c, #ff8a5c); box-shadow: 0 8px 30px rgba(255,94,108,0.25);">
-                    🔥 Découvrir des profils
-                </a>
-            </div>
+            <x-empty-state
+                class="fade-up"
+                variant="no-likes"
+                title="Plus de likes en attente"
+                text="Tu as traité tous les profils qui t'ont liké.<br>Retourne swiper pour en attirer de nouveaux."
+                cta-label="Découvrir des profils"
+                :cta-href="route('swipe')" />
             @endif
         </div>
     </div>

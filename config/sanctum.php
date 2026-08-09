@@ -47,7 +47,10 @@ return [
     |
     */
 
-    'expiration' => null,
+    // 30 jours (43200 min). Un token mobile volé cesse de fonctionner au
+    // bout d'un mois même si l'utilisateur ne se déconnecte jamais.
+    // Le login révoque déjà les anciens tokens 'mobile' (rotation).
+    'expiration' => (int) env('SANCTUM_EXPIRATION', 43200),
 
     /*
     |--------------------------------------------------------------------------

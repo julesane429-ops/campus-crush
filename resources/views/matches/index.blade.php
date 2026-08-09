@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('title', 'Mes matchs')
+
 @section('content')
 <div class="cc-bg-main cc-bg-noise min-h-screen flex justify-center">
 <div class="relative z-10 w-full max-w-md flex flex-col text-white">
@@ -78,16 +80,12 @@ style="animation-delay: {{ $delay }}s">
                 @endif
             </a>
             @empty
-            <div class="flex flex-col items-center justify-center py-20 text-center">
-                <div class="w-20 h-20 rounded-3xl bg-white/5 flex items-center justify-center mb-5 border border-white/10">
-                    <span class="text-3xl">💫</span>
-                </div>
-                <h3 class="font-semibold text-lg mb-1">Pas encore de match</h3>
-                <p class="text-sm text-white/30 mb-6 max-w-[240px]">Continue à swiper, ton crush t'attend peut-être</p>
-                <a href="{{ route('swipe') }}" class="px-6 py-3 rounded-2xl text-sm font-semibold text-white" style="background: linear-gradient(135deg, #ff5e6c, #ff8a5c);">
-                    Découvrir des profils
-                </a>
-            </div>
+            <x-empty-state
+                variant="no-matches"
+                title="Pas encore de match"
+                text="Ton crush est peut-être en amphi B.<br>Continue à swiper — il suffit d'un oui de chaque côté."
+                cta-label="Découvrir des profils"
+                :cta-href="route('swipe')" />
             @endforelse
         </div>
     </main>

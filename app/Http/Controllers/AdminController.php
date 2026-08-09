@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 use App\Models\Review;
+use App\Models\AdminLog;
 
 class AdminController extends Controller
 {
@@ -79,17 +80,18 @@ class AdminController extends Controller
         if ($user->isAdmin()) {
             return back()->with('error', 'Impossible de bannir un administrateur.');
         }
-        $user->update([
-            'is_banned' => true,
-            'ban_reason' => $request->reason ?? 'Banni par l\'administrateur',
-        ]);
+        $user->ban($request->reason);
+        AdminLog::record('ban_user', 'user', $user->id, $request->reason);
+
         return back()->with('success', $user->name . ' a été banni.');
     }
 
     public function unbanUser(int $id)
     {
         $user = User::findOrFail($id);
-        $user->update(['is_banned' => false, 'ban_reason' => null]);
+        $user->unban();
+        AdminLog::record('unban_user', 'user', $user->id);
+
         return back()->with('success', $user->name . ' a été débanni.');
     }
 
@@ -99,7 +101,10 @@ class AdminController extends Controller
         if ($user->isAdmin()) {
             return back()->with('error', 'Impossible de supprimer un administrateur.');
         }
+        // Journaliser AVANT la suppression : après, l'email n'existe plus.
+        AdminLog::record('delete_user', 'user', $user->id, null, ['email' => $user->email]);
         $user->delete();
+
         return back()->with('success', 'Utilisateur supprimé.');
     }
 
@@ -117,14 +122,16 @@ class AdminController extends Controller
     {
         $report = Report::findOrFail($id);
         if ($request->action === 'ban') {
-            $report->reportedUser->update([
-                'is_banned' => true,
-                'ban_reason' => 'Banni suite au signalement #' . $report->id,
-            ]);
+            $report->reportedUser->ban('Banni suite au signalement #' . $report->id);
             $report->update(['status' => 'resolved']);
+            AdminLog::record('resolve_report_ban', 'report', $report->id, null, [
+                'reported_user_id' => $report->reported_user_id,
+            ]);
             return back()->with('success', 'Utilisateur banni et signalement résolu.');
         }
         $report->update(['status' => 'reviewed']);
+        AdminLog::record('review_report', 'report', $report->id);
+
         return back()->with('success', 'Signalement marqué comme examiné.');
     }
 
@@ -244,25 +251,28 @@ class AdminController extends Controller
 
     public function approveReview(int $id)
     {
-        Review::findOrFail($id)->update(['status' => 'approved']);
+        Review::findOrFail($id)->approve();
+        AdminLog::record('approve_review', 'review', $id);
         return back()->with('success', 'Avis approuvé.');
     }
 
     public function rejectReview(int $id)
     {
-        Review::findOrFail($id)->update(['status' => 'rejected', 'is_featured' => false]);
+        Review::findOrFail($id)->reject();
+        AdminLog::record('reject_review', 'review', $id);
         return back()->with('success', 'Avis rejeté.');
     }
 
     public function featureReview(int $id)
     {
         $review = Review::findOrFail($id);
-        $review->update(['is_featured' => !$review->is_featured]);
+        $review->toggleFeatured();
         return back()->with('success', $review->is_featured ? 'Mis en avant.' : 'Retiré.');
     }
 
     public function deleteReview(int $id)
     {
+        AdminLog::record('delete_review', 'review', $id);
         Review::findOrFail($id)->delete();
         return back()->with('success', 'Avis supprimé.');
     }

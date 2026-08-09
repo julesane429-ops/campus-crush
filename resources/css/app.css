@@ -1,3 +1,767 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   Campus Crush — feuille de style unique (design system v2)
+   ═══════════════════════════════════════════════════════════════════════
+   Compilée par Vite/Tailwind : remplace le <script src="cdn.tailwindcss.com">
+   chargé sur chaque page. Bénéfices :
+     · ~300 Ko de JS CDN → ~30 Ko de CSS purgé (Tailwind ne garde que les
+       classes réellement présentes dans resources/views) ;
+     · plus de FOUC — le CSS est bloquant, le JS du CDN ne l'était pas ;
+     · plus de dépendance à un tiers → CSP resserrable (voir SecurityHeaders) ;
+     · le site fonctionne toujours si cdn.tailwindcss.com tombe.
+
+   ORDRE DES BLOCS — ne pas réorganiser :
+     base → design system → utilities → mode clair
+   Le design system est AVANT `@tailwind utilities` pour reproduire l'ordre
+   qu'avait le CDN (il injectait sa balise <style> en fin de <head>, donc
+   après le <style> inline des pages). Résultat : une classe Tailwind comme
+   `px-4` continue de gagner sur le padding de `.cc-btn-primary`, exactement
+   comme aujourd'hui. Déplacer ce bloc après les utilitaires casserait
+   silencieusement des dizaines d'écrans.
+   ═══════════════════════════════════════════════════════════════════════ */
+
 @tailwind base;
 @tailwind components;
+
+/* ═══════════════════════════════════════════════════════════════════════
+   DESIGN SYSTEM (déplacé depuis layouts/app.blade.php)
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ── Mode sombre (défaut) — tokens design system v2 ── */
+:root {
+    --cc-bg: #0f0d2e;
+    --cc-card: #14113a;
+    --cc-surface: rgba(255,255,255,0.05);
+    --cc-surface-hover: rgba(255,255,255,0.09);
+    --cc-surface-high: rgba(255,255,255,0.09);
+    --cc-field: rgba(255,255,255,0.06);
+    --cc-border: rgba(255,255,255,0.10);
+    --cc-text: #ffffff;
+    --cc-text-light: rgba(255,255,255,0.74);
+    --cc-text-muted: rgba(255,255,255,0.52);
+    --cc-navbg: rgba(15,13,46,0.72);
+    --cc-accent: #ff5e6c;
+    --cc-accent-glow: rgba(255,94,108,0.3);
+    --cc-secondary: #ffc145;
+    --cc-gradient-1: linear-gradient(135deg, #ff5e6c 0%, #ff8a5c 55%, #ffc145 100%);
+    --cc-gradient-2: linear-gradient(135deg, #a855f7 0%, #6366f1 100%);
+    --cc-gradient-3: radial-gradient(120% 80% at 50% -10%, #1a1145 0%, #0f0d2e 55%, #120f38 100%);
+}
+/* ── Mode clair — variables surchargées via pwa-meta (html.light) ── */
+
+* { font-family: 'Figtree', system-ui, -apple-system, sans-serif; box-sizing: border-box; margin: 0; padding: 0; }
+::selection { background: rgba(255,94,108,0.3); }
+
+body {
+    background: var(--cc-bg);
+    color: var(--cc-text);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+}
+
+/* === SURFACES === */
+.cc-surface {
+    background: var(--cc-surface);
+    border: 1px solid var(--cc-border);
+    backdrop-filter: blur(24px) saturate(1.2);
+    -webkit-backdrop-filter: blur(24px) saturate(1.2);
+}
+
+.cc-surface-raised {
+    background: var(--cc-card);
+    border: 1px solid var(--cc-border);
+    backdrop-filter: blur(40px);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.04);
+}
+/* Carte pleine (modals, panels) — équivaut au var(--card) des maquettes */
+.cc-card {
+    background: var(--cc-card);
+    border: 1px solid var(--cc-border);
+    border-radius: 22px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.28);
+}
+
+/* === GRADIENT BACKGROUNDS === */
+.cc-bg-main {
+    background: var(--cc-gradient-3);
+    min-height: 100vh;
+}
+
+.cc-bg-noise::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* === BUTTONS (pilule — design system v2) === */
+.cc-btn-primary {
+    background: linear-gradient(135deg, #ff5e6c, #ff8a5c);
+    color: white;
+    font-weight: 800;
+    border: none;
+    border-radius: 50px;
+    padding: 13px 26px;
+    cursor: pointer;
+    box-shadow: 0 8px 22px rgba(255,94,108,0.4);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+}
+.cc-btn-primary::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, transparent 50%);
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+.cc-btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px var(--cc-accent-glow);
+}
+.cc-btn-primary:hover::before { opacity: 1; }
+.cc-btn-primary:active { transform: translateY(0) scale(0.98); }
+.cc-btn-primary:disabled {
+    background: var(--cc-surface-high);
+    color: rgba(255,255,255,0.4);
+    box-shadow: none;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.cc-btn-ghost, .cc-btn-secondary {
+    background: var(--cc-surface);
+    color: var(--cc-text);
+    border: 1.5px solid var(--cc-border);
+    border-radius: 50px;
+    padding: 12px 24px;
+    font-weight: 700;
+    cursor: pointer;
+    backdrop-filter: blur(20px);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.cc-btn-ghost:hover, .cc-btn-secondary:hover {
+    background: var(--cc-surface-hover);
+    border-color: rgba(255,255,255,0.18);
+    transform: translateY(-1px);
+}
+
+.cc-btn-danger {
+    background: #ef4444;
+    color: #fff;
+    font-weight: 800;
+    border: none;
+    border-radius: 50px;
+    padding: 13px 26px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.cc-btn-danger:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(239,68,68,0.35); }
+.cc-btn-danger:active { transform: translateY(0) scale(0.98); }
+
+/* === INPUTS === */
+.cc-input {
+    width: 100%;
+    padding: 14px 16px;
+    background: var(--cc-field);
+    border: 1.5px solid var(--cc-border);
+    border-radius: 12px;
+    color: var(--cc-text);
+    font-size: 15px;
+    transition: all 0.3s;
+    outline: none;
+}
+.cc-input::placeholder { color: var(--cc-text-muted); }
+.cc-input:focus {
+    border-color: var(--cc-accent);
+    box-shadow: 0 0 0 4px var(--cc-accent-glow), 0 4px 20px rgba(0,0,0,0.2);
+    background: var(--cc-surface-hover);
+}
+.cc-input.is-error, .cc-input[aria-invalid="true"] { border-color: #ef4444; }
+
+.cc-select {
+    width: 100%;
+    padding: 14px 16px;
+    background: var(--cc-field);
+    border: 1.5px solid var(--cc-border);
+    border-radius: 12px;
+    color: var(--cc-text);
+    font-size: 15px;
+    transition: all 0.3s;
+    outline: none;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+}
+.cc-select option { background: #14113a; color: #ffffff; }
+
+/* === TAGS === */
+.cc-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 14px;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 500;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: rgba(255,255,255,0.7);
+    transition: all 0.25s;
+    cursor: pointer;
+}
+.cc-tag.active, .cc-tag:hover {
+    background: var(--cc-accent);
+    border-color: var(--cc-accent);
+    color: white;
+    box-shadow: 0 4px 15px var(--cc-accent-glow);
+}
+
+/* === BADGE === */
+.cc-badge {
+    background: var(--cc-gradient-1);
+    padding: 6px 12px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+/* === ANIMATIONS === */
+@keyframes cc-float {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    33% { transform: translateY(-8px) rotate(1deg); }
+    66% { transform: translateY(-4px) rotate(-1deg); }
+}
+
+@keyframes cc-fade-up {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes cc-slide-in {
+    from { opacity: 0; transform: translateX(-16px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes cc-scale-in {
+    from { opacity: 0; transform: scale(0.9); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes cc-glow-pulse {
+    0%, 100% { box-shadow: 0 0 20px var(--cc-accent-glow); }
+    50% { box-shadow: 0 0 40px var(--cc-accent-glow), 0 0 60px rgba(255,94,108,0.1); }
+}
+
+@keyframes cc-gradient-shift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+.cc-float { animation: cc-float 6s ease-in-out infinite; }
+.cc-fade-up { animation: cc-fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.cc-slide-in { animation: cc-slide-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.cc-scale-in { animation: cc-scale-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+.delay-1 { animation-delay: 0.1s; }
+.delay-2 { animation-delay: 0.2s; }
+.delay-3 { animation-delay: 0.3s; }
+.delay-4 { animation-delay: 0.4s; }
+.delay-5 { animation-delay: 0.5s; }
+
+/* === SCROLLBAR === */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 4px; }
+
+/* === GRADIENT TEXT === */
+.cc-gradient-text {
+    background: var(--cc-gradient-1);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* === ORBS (decorative) === */
+.cc-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.15;
+    pointer-events: none;
+}
+
+/* === MONO FONT FOR NUMBERS === */
+.cc-mono { font-family: 'Space Mono', monospace; }
+
 @tailwind utilities;
+
+/* ═══════════════════════════════════════════════════════════════════════
+   MODE CLAIR — surcharges (déplacées depuis components/pwa-meta.blade.php)
+   La spécificité `html.light .x` (0,2,1) + !important garantit la victoire
+   sur les <style> inline restants des pages autonomes.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+
+/* ══════════════════════════════════════════════════
+   VARIABLES MODE CLAIR
+══════════════════════════════════════════════════ */
+html.light {
+    --cc-bg:            #fffbfa;
+    --cc-card:          #ffffff;
+    --cc-surface:       rgba(26,17,69,0.04);
+    --cc-surface-hover: rgba(26,17,69,0.07);
+    --cc-surface-high:  rgba(26,17,69,0.07);
+    --cc-field:         rgba(26,17,69,0.04);
+    --cc-border:        rgba(26,17,69,0.10);
+    --cc-text:          #160f2e;
+    --cc-text-light:    rgba(22,15,46,0.76);
+    --cc-text-muted:    rgba(22,15,46,0.54);
+    --cc-navbg:         rgba(255,251,250,0.72);
+    --cc-accent-glow:   rgba(255,94,108,0.2);
+    --cc-gradient-3:    radial-gradient(120% 80% at 50% -10%, #fdeef1 0%, #fffbfa 52%, #f4eefe 100%);
+}
+
+/* ══════════════════════════════════════════════════
+   BODY & ARRIÈRE-PLAN
+══════════════════════════════════════════════════ */
+html.light body {
+    background: linear-gradient(160deg, #fff5f7 0%, #fdedf2 40%, #f4f0ff 100%) !important;
+    color: #1a1145 !important;
+}
+html.light .cc-bg-main {
+    background: linear-gradient(160deg, #fff5f7 0%, #fdedf2 40%, #f4f0ff 100%) !important;
+}
+html.light .cc-bg-noise::before { opacity: 0.015; }
+
+/* ══════════════════════════════════════════════════
+   SURFACES & CARTES
+══════════════════════════════════════════════════ */
+html.light .cc-surface {
+    background: rgba(255,255,255,0.82) !important;
+    border-color: rgba(26,17,69,0.07) !important;
+    box-shadow: 0 2px 20px rgba(255,94,108,0.06) !important;
+}
+html.light .cc-surface-raised {
+    background: rgba(255,255,255,0.96) !important;
+    border-color: rgba(26,17,69,0.06) !important;
+    box-shadow: 0 6px 28px rgba(0,0,0,0.07), 0 1px 0 rgba(255,94,108,0.08) !important;
+}
+/* Orbes décoratifs */
+html.light .orb,
+html.light .cc-orb { opacity: 0.05 !important; }
+
+/* ══════════════════════════════════════════════════
+   NAVIGATION BAS
+══════════════════════════════════════════════════ */
+html.light #cc-bottom-nav {
+    background: rgba(255,255,255,0.94) !important;
+    border-color: rgba(26,17,69,0.06) !important;
+    box-shadow: 0 -4px 24px rgba(255,94,108,0.06), 0 4px 20px rgba(0,0,0,0.04) !important;
+}
+
+/* ══════════════════════════════════════════════════
+   TEXTE — opacity variants Tailwind
+   On exclut les overlays photo et les boutons gradient
+══════════════════════════════════════════════════ */
+html.light .text-white                                   { color: #1a1145 !important; }
+html.light .text-white\/80                               { color: rgba(26,17,69,0.82) !important; }
+html.light .text-white\/70                               { color: rgba(26,17,69,0.70) !important; }
+html.light .text-white\/60                               { color: rgba(26,17,69,0.60) !important; }
+html.light .text-white\/50                               { color: rgba(26,17,69,0.50) !important; }
+html.light .text-white\/40                               { color: rgba(26,17,69,0.40) !important; }
+html.light .text-white\/35                               { color: rgba(26,17,69,0.35) !important; }
+html.light .text-white\/30                               { color: rgba(26,17,69,0.30) !important; }
+html.light .text-white\/25                               { color: rgba(26,17,69,0.25) !important; }
+html.light .text-white\/20                               { color: rgba(26,17,69,0.20) !important; }
+html.light .text-white\/15                               { color: rgba(26,17,69,0.15) !important; }
+html.light .text-white\/10                               { color: rgba(26,17,69,0.10) !important; }
+
+/* Boutons gradient et badges → texte reste blanc */
+html.light .cc-btn-primary .text-white,
+html.light button[style*="linear-gradient"] .text-white,
+html.light a[style*="linear-gradient"] .text-white,
+html.light .cc-badge .text-white                         { color: #ffffff !important; }
+
+/* Texte dans les overlays photo des cartes swipe/likes → reste blanc */
+html.light .swipe-card .text-white,
+html.light .swipe-card .text-white\/80,
+html.light .swipe-card .text-white\/50,
+html.light .swipe-card .text-white\/40,
+html.light .swipe-card .text-white\/30,
+html.light .liker-card .absolute .text-white,
+html.light .liker-card .absolute .text-white\/50,
+html.light .liker-card .absolute .text-white\/40,
+html.light .liker-card .absolute .text-white\/20       { color: #ffffff !important; }
+
+/* Popup match → overlay sombre, texte blanc */
+html.light #match-popup .text-white,
+html.light #match-popup .text-white\/40,
+html.light #match-popup .text-white\/70,
+html.light #match-popup .text-white\/35,
+html.light #match-popup .text-white\/80                { color: #ffffff !important; }
+
+/* Modal filter, filter modal overlay */
+html.light #filter-modal .text-white,
+html.light #filter-modal .text-white\/40               { color: #1a1145 !important; }
+
+/* Bulles de chat reçues */
+html.light .bubble-received {
+    background: rgba(26,17,69,0.06) !important;
+    border-color: rgba(26,17,69,0.09) !important;
+}
+html.light .bubble-received .text-white\/80            { color: rgba(26,17,69,0.80) !important; }
+
+/* ══════════════════════════════════════════════════
+   FONDS BLANCS SEMI-TRANSPARENTS
+══════════════════════════════════════════════════ */
+html.light .bg-white\/5  { background-color: rgba(26,17,69,0.04) !important; }
+html.light .bg-white\/8  { background-color: rgba(26,17,69,0.05) !important; }
+html.light .bg-white\/10 { background-color: rgba(26,17,69,0.07) !important; }
+html.light .bg-white\/15 { background-color: rgba(26,17,69,0.09) !important; }
+html.light .bg-white\/20 { background-color: rgba(26,17,69,0.11) !important; }
+
+/* ══════════════════════════════════════════════════
+   BORDURES
+══════════════════════════════════════════════════ */
+html.light .border-white\/5  { border-color: rgba(26,17,69,0.05) !important; }
+html.light .border-white\/8  { border-color: rgba(26,17,69,0.08) !important; }
+html.light .border-white\/10 { border-color: rgba(26,17,69,0.10) !important; }
+html.light .border-white\/15 { border-color: rgba(26,17,69,0.12) !important; }
+html.light .border-white\/20 { border-color: rgba(26,17,69,0.15) !important; }
+
+/* ══════════════════════════════════════════════════
+   INPUTS & SELECTS
+══════════════════════════════════════════════════ */
+html.light .cc-input,
+html.light input[type="text"],
+html.light input[type="email"],
+html.light input[type="password"],
+html.light textarea,
+html.light select {
+    background: rgba(26,17,69,0.04) !important;
+    border-color: rgba(26,17,69,0.10) !important;
+    color: #1a1145 !important;
+}
+html.light .cc-input::placeholder,
+html.light input::placeholder,
+html.light textarea::placeholder {
+    color: rgba(26,17,69,0.35) !important;
+}
+html.light .cc-input:focus,
+html.light input:focus,
+html.light textarea:focus {
+    border-color: #ff5e6c !important;
+    box-shadow: 0 0 0 4px rgba(255,94,108,0.12), 0 4px 20px rgba(0,0,0,0.05) !important;
+    background: rgba(255,255,255,0.9) !important;
+}
+html.light select option { background: #ffffff; color: #1a1145; }
+
+/* ══════════════════════════════════════════════════
+   TAGS & CHIPS
+══════════════════════════════════════════════════ */
+html.light .cc-tag {
+    background: rgba(26,17,69,0.05) !important;
+    border-color: rgba(26,17,69,0.10) !important;
+    color: rgba(26,17,69,0.70) !important;
+}
+html.light .cc-tag.active,
+html.light .cc-tag:hover {
+    background: #ff5e6c !important;
+    border-color: #ff5e6c !important;
+    color: white !important;
+}
+
+/* ══════════════════════════════════════════════════
+   SCROLLBAR
+══════════════════════════════════════════════════ */
+html.light ::-webkit-scrollbar-thumb {
+    background: rgba(26,17,69,0.12) !important;
+}
+
+/* ══════════════════════════════════════════════════
+   BOUTON THEME TOGGLE
+══════════════════════════════════════════════════ */
+#cc-theme-toggle {
+    position: fixed;
+    bottom: 148px;
+    right: 16px;
+    z-index: 9999;
+    width: 40px;
+    height: 40px;
+    border-radius: 14px;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.25s cubic-bezier(0.22,1,0.36,1),
+                background 0.35s ease,
+                box-shadow 0.35s ease,
+                opacity 0.3s ease;
+    -webkit-tap-highlight-color: transparent;
+    outline: none;
+    /* Dark mode style */
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    backdrop-filter: blur(20px);
+    opacity: 0;  /* fade-in via JS */
+}
+#cc-theme-toggle:active { transform: scale(0.88); }
+#cc-theme-toggle:hover  { transform: scale(1.08); }
+
+html.light #cc-theme-toggle {
+    background: rgba(255,255,255,0.92) !important;
+    border-color: rgba(255,94,108,0.15) !important;
+    box-shadow: 0 4px 20px rgba(255,94,108,0.12), 0 1px 8px rgba(0,0,0,0.06) !important;
+}
+
+#cc-theme-toggle .cc-icon-sun,
+#cc-theme-toggle .cc-icon-moon { transition: opacity 0.25s, transform 0.35s cubic-bezier(0.34,1.56,0.64,1); position: absolute; }
+#cc-theme-toggle .cc-icon-sun  { opacity: 0; transform: scale(0.4) rotate(90deg); }
+#cc-theme-toggle .cc-icon-moon { opacity: 1; transform: scale(1) rotate(0deg); }
+
+html.light #cc-theme-toggle .cc-icon-sun  { opacity: 1;  transform: scale(1) rotate(0deg); }
+html.light #cc-theme-toggle .cc-icon-moon { opacity: 0;  transform: scale(0.4) rotate(-90deg); }
+
+/* Spinner transition ring */
+@keyframes cc-toggle-spin {
+    from { transform: scale(0.7) rotate(-180deg); opacity: 0; }
+    to   { transform: scale(1)   rotate(0deg);    opacity: 1; }
+}
+#cc-theme-toggle.cc-toggling { animation: cc-toggle-spin 0.35s cubic-bezier(0.22,1,0.36,1) both; }
+
+
+/* ═══════════════════════════════════════════════════════════════════════
+   SCÈNE SIGNATURE « C'EST UN MATCH » (resources/js/match-scene.js)
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.cc-match-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    pointer-events: none;
+}
+
+/* Les avatars ne glissent plus en ligne droite : ils arrivent en arc, comme
+   deux corps attirés l'un vers l'autre. Le pic à 55 % donne l'impression du
+   « lancer », et l'atterrissage synchronise l'onde de choc du canvas. */
+@keyframes ccMatchArcLeft {
+    0%   { opacity: 0; transform: translate(-70px, 26px) scale(0.8) rotate(-14deg); }
+    55%  { opacity: 1; transform: translate(-14px, -18px) scale(1.05) rotate(-6deg); }
+    100% { opacity: 1; transform: translate(0, 0) scale(1) rotate(-4deg); }
+}
+
+@keyframes ccMatchArcRight {
+    0%   { opacity: 0; transform: translate(70px, 26px) scale(0.8) rotate(14deg); }
+    55%  { opacity: 1; transform: translate(14px, -18px) scale(1.05) rotate(6deg); }
+    100% { opacity: 1; transform: translate(0, 0) scale(1) rotate(4deg); }
+}
+
+/* Battement lent une fois la scène posée — le cœur reste « vivant ». */
+@keyframes ccMatchHeartbeat {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); }
+    12%      { transform: translate(-50%, -50%) scale(1.12); }
+    24%      { transform: translate(-50%, -50%) scale(1); }
+    36%      { transform: translate(-50%, -50%) scale(1.07); }
+    48%      { transform: translate(-50%, -50%) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .match-photo-left,
+    .match-photo-right,
+    .match-heart,
+    .match-title,
+    .match-btns {
+        animation: none !important;
+        opacity: 1 !important;
+    }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   ÉTATS VIDES & SQUELETTES (components/empty-state, components/skeleton)
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.cc-empty-art {
+    width: 160px;
+    max-width: 60vw;
+    /* `currentColor` dans les SVG hérite d'ici : une seule couleur à changer
+       pour que les illustrations suivent le thème clair/sombre. */
+    color: var(--cc-text);
+    opacity: 0.92;
+    animation: ccEmptyFloat 5s ease-in-out infinite;
+}
+.cc-empty-art svg { width: 100%; height: auto; display: block; }
+
+@keyframes ccEmptyFloat {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50%      { transform: translateY(-7px) rotate(-1deg); }
+}
+
+/* ── Squelettes ── */
+.cc-skeleton-wrap { display: flex; flex-direction: column; gap: 12px; }
+
+.cc-sk {
+    position: relative;
+    overflow: hidden;
+    border-radius: 18px;
+    background: var(--cc-surface);
+    border: 1px solid var(--cc-border);
+}
+
+/* Le shimmer : une bande claire qui traverse le bloc. `background-position`
+   est animable sur le compositeur — pas de recalcul de layout par frame. */
+.cc-sk-shine {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        90deg,
+        rgba(255,255,255,0) 0%,
+        rgba(255,255,255,0.05) 40%,
+        rgba(255,255,255,0.10) 50%,
+        rgba(255,255,255,0.05) 60%,
+        rgba(255,255,255,0) 100%
+    );
+    background-size: 800px 100%;
+    animation: ccShimmer 1.7s ease-in-out infinite;
+}
+html.light .cc-sk-shine {
+    background: linear-gradient(
+        90deg,
+        rgba(26,17,69,0) 0%,
+        rgba(26,17,69,0.04) 40%,
+        rgba(26,17,69,0.08) 50%,
+        rgba(26,17,69,0.04) 60%,
+        rgba(26,17,69,0) 100%
+    );
+    background-size: 800px 100%;
+}
+
+@keyframes ccShimmer {
+    0%   { background-position: -400px 0; }
+    100% { background-position:  400px 0; }
+}
+
+.cc-sk-bar {
+    border-radius: 6px;
+    background: var(--cc-surface-high);
+}
+
+.cc-sk-avatar {
+    width: 72px; height: 72px;
+    border-radius: 24px;
+    background: var(--cc-surface-high);
+}
+.cc-sk-avatar-sm { width: 48px; height: 48px; border-radius: 16px; }
+
+.cc-sk-row {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 16px;
+}
+.cc-sk-row-text { display: flex; flex-direction: column; gap: 8px; flex: 1; }
+
+.cc-sk-line { padding: 10px 14px; }
+
+.cc-sk-card {
+    aspect-ratio: 3 / 4.2;
+    border-radius: 24px;
+    display: flex; align-items: flex-end;
+}
+.cc-sk-card-footer { padding: 20px; display: flex; flex-direction: column; gap: 10px; width: 100%; }
+
+.cc-sk-profile {
+    padding: 22px;
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cc-empty-art { animation: none; }
+    .cc-sk-shine  { animation: none; opacity: 0.5; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   TRANSITIONS DE PAGE — View Transitions API (cross-document)
+   ═══════════════════════════════════════════════════════════════════════
+   Zéro JavaScript, zéro librairie : la règle ci-dessous suffit pour que le
+   navigateur anime lui-même le passage landing → login → app.
+
+   Dégradation : les navigateurs sans support ignorent `@view-transition` et
+   naviguent normalement. Rien à détecter, rien à polyfiller.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+@view-transition {
+    navigation: auto;
+}
+
+::view-transition-old(root) {
+    animation: ccFadeOut 180ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+::view-transition-new(root) {
+    animation: ccFadeIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes ccFadeOut { to { opacity: 0; } }
+@keyframes ccFadeIn  { from { opacity: 0; transform: translateY(8px); } }
+
+/* Le logo est le point fixe entre les pages : lui donner un nom de transition
+   fait qu'il se déplace d'une position à l'autre au lieu de disparaître puis
+   réapparaître. C'est ce détail qui donne l'impression d'une seule application
+   plutôt que d'une suite de documents. */
+.cc-vt-logo { view-transition-name: cc-logo; }
+
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+        animation: none;
+    }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   TYPO CINÉTIQUE — révélation par clip-path
+   ═══════════════════════════════════════════════════════════════════════
+   Le texte est masqué par le bas puis « essuyé » vers le haut. Contrairement
+   à un fondu, on lit la ligne pendant qu'elle apparaît : la révélation sert
+   la lecture au lieu de la retarder.
+
+   `clip-path` + `transform` sont composés par le GPU : aucun reflow, même sur
+   un titre de 88px. L'animation se déclenche à l'entrée dans le viewport via
+   `animation-timeline: view()` là où c'est supporté, et se contente d'un
+   déclenchement au chargement ailleurs.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.cc-kinetic {
+    display: inline-block;
+    clip-path: inset(0 0 105% 0);
+    transform: translateY(0.35em);
+    animation: ccKineticReveal 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: var(--cc-kinetic-delay, 0s);
+}
+
+@keyframes ccKineticReveal {
+    to {
+        clip-path: inset(0 0 -12% 0);   /* -12% : laisse respirer les jambages (g, y, p) */
+        transform: translateY(0);
+    }
+}
+
+@supports (animation-timeline: view()) {
+    .cc-kinetic--scroll {
+        animation-timeline: view();
+        animation-range: entry 5% cover 32%;
+        animation-fill-mode: both;
+        animation-delay: 0s;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cc-kinetic {
+        animation: none;
+        clip-path: none;
+        transform: none;
+    }
+}

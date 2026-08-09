@@ -103,8 +103,7 @@ class BoostController extends Controller
     {
         $profile = Profile::where('user_id', $userId)->first();
         if ($profile) {
-            $from = ($profile->boosted_until && $profile->boosted_until->isFuture()) ? $profile->boosted_until : now();
-            $profile->update(['boosted_until' => $from->addHours(24)]);
+            $profile->boostForHours(24);
         }
     }
 }

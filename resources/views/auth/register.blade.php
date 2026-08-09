@@ -6,7 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     @include('components.pwa-meta')
     <title>Campus Crush - Inscription</title>
-    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         * { font-family: 'Figtree', sans-serif; box-sizing: border-box; }
@@ -55,7 +55,7 @@
         {{-- Logo --}}
         <div class="text-center mb-6 fade-up">
             <div class="inline-flex w-14 h-14 rounded-2xl items-center justify-center mb-2.5 overflow-hidden" style="box-shadow: 0 8px 22px rgba(255,94,108,0.4);">
-                <img src="/images/icons/icon-192x192.png" alt="Campus Crush" class="w-full h-full object-cover">
+                <img src="/images/icons/icon-192x192.png" alt="Campus Crush" class="cc-vt-logo w-full h-full object-cover">
             </div>
             <h1 class="text-lg font-bold cc-gradient-text">Campus Crush</h1>
         </div>

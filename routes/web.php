@@ -4,6 +4,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SwipeController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\TwoFactorController;
 use App\Http\Controllers\MatchController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\NotificationController;
@@ -38,19 +39,36 @@ Route::get('/u/{slug}', function (string $slug) {
 // ── Auth ──
 Route::middleware('guest')->group(function () {
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1');
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:auth');
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:auth');
 
     Route::get('/forgot-password', [PasswordResetLinkController::class, 'create'])->name('password.request');
-    Route::post('/forgot-password', [PasswordResetLinkController::class, 'store'])->name('password.email');
+    Route::post('/forgot-password', [PasswordResetLinkController::class, 'store'])->name('password.email')->middleware('throttle:password-reset');
     Route::get('/reset-password/{token}', [NewPasswordController::class, 'create'])->name('password.reset');
-    Route::post('/reset-password', [NewPasswordController::class, 'store'])->name('password.store');
+    Route::post('/reset-password', [NewPasswordController::class, 'store'])->name('password.store')->middleware('throttle:password-reset');
 });
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
+// ── Double authentification ──
+// Le challenge est hors du groupe 'auth' : à ce stade l'utilisateur est
+// justement déconnecté, seul un identifiant en session atteste du 1er facteur.
+Route::middleware('guest')->group(function () {
+    Route::get('/two-factor', [TwoFactorController::class, 'challenge'])->name('two-factor.challenge');
+    Route::post('/two-factor', [TwoFactorController::class, 'verify'])
+        ->name('two-factor.verify')
+        ->middleware('throttle:auth');
+});
+
+// Configuration : réservée aux admins déjà connectés.
+Route::middleware(['auth', 'admin'])->group(function () {
+    Route::get('/settings/two-factor', [TwoFactorController::class, 'setup'])->name('two-factor.setup');
+    Route::post('/settings/two-factor', [TwoFactorController::class, 'confirm'])->name('two-factor.confirm');
+    Route::delete('/settings/two-factor', [TwoFactorController::class, 'disable'])->name('two-factor.disable');
+});
+
 // ── Webhook PayDunya (pas de middleware auth, appelé par PayDunya) ──
-Route::post('/webhook/paydunya', [SubscriptionController::class, 'webhook'])->name('webhook.paydunya');
+Route::post('/webhook/paydunya', [SubscriptionController::class, 'webhook'])->name('webhook.paydunya')->middleware('throttle:webhook');
 
 // ── Routes auth (sans abonnement requis) ──
 Route::middleware('auth')->group(function () {
@@ -84,6 +102,13 @@ Route::middleware('auth')->group(function () {
     Route::get('/settings', fn() => view('settings.index'))->name('settings');
     Route::get('/settings/notifications', fn() => view('settings.notifications'))->name('settings.notifications');
     Route::get('/settings/privacy', fn() => view('settings.privacy'))->name('settings.privacy');
+
+    // RGPD — droit d'accès et de portabilité (art. 15 & 20).
+    // Throttlé : l'export lit toute l'activité du compte, ce n'est pas une
+    // requête qu'on veut voir marteler.
+    Route::get('/settings/data-export', [\App\Http\Controllers\PrivacyController::class, 'download'])
+        ->name('settings.data-export')
+        ->middleware('throttle:3,10');
 
     // Notifications API
     Route::get('/notifications', [NotificationController::class, 'index']);
@@ -144,8 +169,8 @@ Route::middleware(['auth', 'subscription'])->group(function () {
 
     // Swipe
     Route::get('/swipe', [SwipeController::class, 'index'])->name('swipe');
-    Route::post('/like/{id}',        [SwipeController::class, 'like'])->where('id', '[0-9]+');
-    Route::post('/pass/{id}',        [SwipeController::class, 'pass'])->where('id', '[0-9]+');
+    Route::post('/like/{id}',        [SwipeController::class, 'like'])->where('id', '[0-9]+')->middleware('throttle:60,1');
+    Route::post('/pass/{id}',        [SwipeController::class, 'pass'])->where('id', '[0-9]+')->middleware('throttle:60,1');
     Route::delete('/swipe/undo/{id}',[SwipeController::class, 'undo'])->where('id', '[0-9]+')->name('swipe.undo');
     Route::get('/load-profiles', [SwipeController::class, 'loadMoreProfiles']);
     Route::get('/nav-counts', [SwipeController::class, 'navCounts']);
@@ -156,7 +181,7 @@ Route::middleware(['auth', 'subscription'])->group(function () {
 
     // Messages
     Route::get('/messages/{match}', [MessageController::class, 'show'])->name('messages.chat')->where('match', '[0-9]+');
-    Route::post('/messages/{match}', [MessageController::class, 'send'])->name('messages.send')->where('match', '[0-9]+');
+    Route::post('/messages/{match}', [MessageController::class, 'send'])->name('messages.send')->where('match', '[0-9]+')->middleware('throttle:30,1');
     Route::get('/messages/{match}/more', [MessageController::class, 'loadMore'])->name('messages.more')->where('match', '[0-9]+');
     Route::post('/messages/{match}/block', [MessageController::class, 'block'])->name('messages.block');
     Route::post('/messages/{match}/report', [MessageController::class, 'report'])->name('messages.report');
@@ -175,7 +200,7 @@ Route::middleware(['auth', 'subscription'])->group(function () {
 
     // Crush anonyme
     Route::get('/crush', [App\Http\Controllers\AnonymousCrushController::class, 'index'])->name('crush.index');
-    Route::post('/crush/send', [App\Http\Controllers\AnonymousCrushController::class, 'send'])->name('crush.send');
+    Route::post('/crush/send', [App\Http\Controllers\AnonymousCrushController::class, 'send'])->name('crush.send')->middleware('throttle:10,1');
     Route::post('/crush/{id}/reveal', [App\Http\Controllers\AnonymousCrushController::class, 'reveal'])->name('crush.reveal');
 
     // IA Campus Crush

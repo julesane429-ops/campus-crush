@@ -7,6 +7,7 @@ use App\Models\AnonymousCrush;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class CrushController extends Controller
 {
@@ -112,10 +113,10 @@ class CrushController extends Controller
     {
         $user = $request->user();
 
-        $crush = AnonymousCrush::where('id', $id)
-            ->where('target_user_id', $user->id)
-            ->where('is_revealed', false)
-            ->firstOrFail();
+        // 404 (et non 403) si le crush n'est pas le sien : un 403 confirmerait
+        // l'existence de l'ID à quelqu'un qui énumère.
+        $crush = AnonymousCrush::findOrFail($id);
+        abort_unless(Gate::allows('reveal', $crush), 404);
 
         $crush->update(['is_revealed' => true, 'revealed_at' => now()]);
 

@@ -5,6 +5,7 @@ namespace App\Services;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Compression et redimensionnement d'images avec GD (natif PHP).
@@ -21,6 +22,16 @@ use Illuminate\Support\Str;
  *   Avant : 3–5 Mo, 4032×3024px
  *   Après : 80–150 Ko, 800×800px max
  *   Réduction : ~95 % du poids
+ *
+ * ── Rôle sécurité (aussi important que le gain de poids) ──
+ * Le ré-encodage GD reconstruit l'image pixel par pixel. Conséquences :
+ *   1. TOUTES les métadonnées EXIF disparaissent — dont les coordonnées GPS.
+ *      Critique pour une app de rencontres : une photo prise depuis la chambre
+ *      d'une étudiante ne doit jamais publier sa position.
+ *   2. Les payloads « polyglotes » (fichier valide à la fois image ET script
+ *      PHP/JS) ne survivent pas au ré-encodage.
+ * Corollaire : on ne stocke JAMAIS l'octet original. Si le ré-encodage est
+ * impossible, l'upload est refusé (fail-closed) — voir processAndStore().
  */
 class ImageCompressor
 {
@@ -75,8 +86,12 @@ class ImageCompressor
     /**
      * Cœur du traitement : redimensionne et compresse via GD.
      *
-     * Si GD n'est pas disponible ou si le traitement échoue,
-     * on stocke le fichier original sans compression (fallback sûr).
+     * Fail-closed : si GD est absent ou si le ré-encodage échoue, on lève une
+     * ValidationException plutôt que de stocker les octets d'origine. Stocker
+     * l'original réintroduirait EXIF/GPS et les payloads polyglotes que tout ce
+     * service existe pour supprimer.
+     *
+     * @throws ValidationException si le fichier n'est pas une image ré-encodable
      */
     private function processAndStore(
         UploadedFile $file,
@@ -86,45 +101,32 @@ class ImageCompressor
         int $maxH,
         int $quality
     ): string {
+        if (! extension_loaded('gd')) {
+            report(new \RuntimeException(
+                'Extension GD absente : upload d\'image refusé (impossible de nettoyer les métadonnées).'
+            ));
+            throw ValidationException::withMessages([
+                'photo' => "Le traitement des images est temporairement indisponible. Réessaie dans un instant.",
+            ]);
+        }
+
         // Nom de fichier unique, toujours en .jpg après compression
         $filename = $folder . '/' . Str::uuid() . '.jpg';
-        $fallbackFilename = $folder . '/' . Str::uuid() . '.' . $this->safeOriginalExtension($file);
-
-        // Fallback si GD absent
-        if (!extension_loaded('gd')) {
-            return $this->storeOriginal($file, $fallbackFilename, $disk);
-        }
 
         try {
             $compressed = $this->compress($file->getPathname(), $maxW, $maxH, $quality);
-            $stored = Storage::disk($disk)->put($filename, $compressed);
-            if (!$stored) {
+
+            if (! Storage::disk($disk)->put($filename, $compressed)) {
                 throw new \RuntimeException("Impossible d'enregistrer l'image sur le disque [$disk].");
             }
+
             return $filename;
         } catch (\Throwable $e) {
-            // En cas d'erreur GD inattendue, stocker le fichier original
             report($e);
-            return $this->storeOriginal($file, $fallbackFilename, $disk);
+            throw ValidationException::withMessages([
+                'photo' => "Cette image n'a pas pu être traitée. Essaie une autre photo (JPG, PNG ou WebP).",
+            ]);
         }
-    }
-
-    private function storeOriginal(UploadedFile $file, string $filename, string $disk): string
-    {
-        $path = $file->storeAs('', $filename, $disk);
-
-        if (!$path) {
-            throw new \RuntimeException("Impossible d'enregistrer l'image originale sur le disque [$disk].");
-        }
-
-        return $path;
-    }
-
-    private function safeOriginalExtension(UploadedFile $file): string
-    {
-        $extension = strtolower($file->guessExtension() ?: $file->getClientOriginalExtension() ?: 'jpg');
-
-        return in_array($extension, ['jpg', 'jpeg', 'png', 'webp'], true) ? $extension : 'jpg';
     }
 
     /**

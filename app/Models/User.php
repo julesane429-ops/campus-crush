@@ -12,25 +12,32 @@ class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable;
 
+    /**
+     * Attributs assignables en masse.
+     *
+     * Volontairement absents (privilèges / état payant) : `is_admin`,
+     * `is_banned`, `ban_reason`, `ai_chat_unlocked`, `ai_chat_unlocked_at`.
+     * Ils ne s'écrivent que via les helpers dédiés plus bas (forceFill), pour
+     * qu'aucun `update($request->all())` futur ne puisse les atteindre.
+     */
     protected $fillable = [
         'name',
         'email',
         'password',
-        'is_admin',
-        'is_banned',
-        'ban_reason',
         'referral_code',
         'referred_by',
         'streak_days',
         'last_login_date',
         'slug',
-        'ai_chat_unlocked',
-        'ai_chat_unlocked_at',
         'expo_push_token',
     ];
     protected $hidden = [
         'password',
         'remember_token',
+        'is_admin',
+        'expo_push_token',
+        'two_factor_secret',
+        'two_factor_recovery_codes',
     ];
 
     protected function casts(): array
@@ -44,6 +51,11 @@ class User extends Authenticatable
             'last_login_date' => 'date',
             'ai_chat_unlocked' => 'boolean',
             'ai_chat_unlocked_at' => 'datetime',
+            // Chiffrés au repos : un dump de base ne suffit pas à générer les
+            // codes TOTP ni à réutiliser les codes de secours.
+            'two_factor_secret' => 'encrypted',
+            'two_factor_recovery_codes' => 'encrypted:array',
+            'two_factor_confirmed_at' => 'datetime',
         ];
     }
 
@@ -111,6 +123,69 @@ class User extends Authenticatable
     public function isBanned(): bool
     {
         return $this->is_banned === true;
+    }
+
+    // ── Écritures privilégiées (hors $fillable) ──
+
+    public function ban(?string $reason = null): bool
+    {
+        return $this->forceFill([
+            'is_banned'  => true,
+            'ban_reason' => $reason ?: 'Banni par l\'administrateur',
+        ])->save();
+    }
+
+    public function unban(): bool
+    {
+        return $this->forceFill(['is_banned' => false, 'ban_reason' => null])->save();
+    }
+
+    public function unlockAiChat(): bool
+    {
+        return $this->forceFill([
+            'ai_chat_unlocked'    => true,
+            'ai_chat_unlocked_at' => now(),
+        ])->save();
+    }
+
+    public function promoteToAdmin(): bool
+    {
+        return $this->forceFill(['is_admin' => true])->save();
+    }
+
+    // ── Double authentification (TOTP) ──
+
+    /** Actif seulement une fois le premier code validé (évite de se verrouiller). */
+    public function hasTwoFactorEnabled(): bool
+    {
+        return $this->two_factor_secret !== null && $this->two_factor_confirmed_at !== null;
+    }
+
+    /** La 2FA n'est exigée que des admins : c'est là qu'est le risque. */
+    public function requiresTwoFactor(): bool
+    {
+        return $this->isAdmin() && $this->hasTwoFactorEnabled();
+    }
+
+    /**
+     * Consomme un code de secours. Chaque code ne sert qu'une fois : on le
+     * retire de la liste dès qu'il est accepté.
+     */
+    public function consumeRecoveryCode(string $code): bool
+    {
+        $codes = $this->two_factor_recovery_codes ?? [];
+        $code  = strtoupper(trim($code));
+
+        foreach ($codes as $i => $stored) {
+            if (hash_equals(strtoupper($stored), $code)) {
+                unset($codes[$i]);
+                $this->forceFill(['two_factor_recovery_codes' => array_values($codes)])->save();
+
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

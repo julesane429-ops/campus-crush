@@ -75,9 +75,7 @@ class MatchController extends Controller
         $match = Matche::with(['user1.profile', 'user2.profile'])
             ->findOrFail($id);
 
-        if ($match->user1_id !== $user->id && $match->user2_id !== $user->id) {
-            abort(403, 'Accès non autorisé.');
-        }
+        $this->authorize('view', $match);
 
         $otherUser = $match->getOtherUser($user->id);
 

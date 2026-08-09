@@ -1,19 +1,11 @@
 import axios from 'axios';
-window.axios = axios;
 
+window.axios = axios;
 window.axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
 
-/**
- * Echo exposes an expressive API for subscribing to channels and listening
- * for events that are broadcast by Laravel. Echo and event broadcasting
- * allow your team to quickly build robust real-time web applications.
- */
-
-import Echo from 'laravel-echo'
-
-window.Echo = new Echo({
-    broadcaster: 'reverb',
-    host: window.location.hostname + ':6001'
-})
-
-import './echo';
+// Le token CSRF est déjà dans <head> sur toutes les pages : on le câble une
+// fois ici pour que tout appel axios/POST passe la vérification Laravel.
+const csrf = document.head.querySelector('meta[name="csrf-token"]');
+if (csrf) {
+    window.axios.defaults.headers.common['X-CSRF-TOKEN'] = csrf.content;
+}

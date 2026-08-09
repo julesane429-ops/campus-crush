@@ -133,97 +133,18 @@
     </div>
 </div>
 
-{{-- Chart.js --}}
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<script>
-const labels   = @json($labels);
-const regData  = @json($regData);
-const matchData= @json($matchData);
-const revData  = @json($revenueData);
-const ufrLabels= @json($byUfr->pluck('ufr'));
-const ufrData  = @json($byUfr->pluck('total'));
-
-// Defaults communs
-Chart.defaults.color = 'rgba(255,255,255,0.35)';
-Chart.defaults.font.family = 'Figtree, sans-serif';
-Chart.defaults.font.size   = 10;
-
-const gridColor = 'rgba(255,255,255,0.05)';
-
-function lineChart(id, label, data, color, fillColor) {
-    const ctx = document.getElementById(id);
-    if (!ctx) return;
-    new Chart(ctx, {
-        type: 'line',
-        data: {
-            labels,
-            datasets: [{
-                label,
-                data,
-                borderColor: color,
-                backgroundColor: fillColor,
-                borderWidth: 2,
-                pointRadius: 0,
-                pointHoverRadius: 4,
-                tension: 0.4,
-                fill: true,
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false }, tooltip: { mode: 'index', intersect: false } },
-            scales: {
-                x: { grid: { color: gridColor }, ticks: { maxTicksLimit: 8 } },
-                y: { grid: { color: gridColor }, beginAtZero: true, ticks: { precision: 0 } },
-            }
-        }
-    });
-}
-
-lineChart('chart-registrations', 'Inscriptions', regData,
-    '#ff5e6c', 'rgba(255,94,108,0.12)');
-
-lineChart('chart-matches', 'Matchs', matchData,
-    '#a855f7', 'rgba(168,85,247,0.12)');
-
-lineChart('chart-revenue', 'Revenus (FCFA)', revData,
-    '#22c55e', 'rgba(34,197,94,0.12)');
-
-// Donut UFR
-const ctxUfr = document.getElementById('chart-ufr');
-if (ctxUfr) {
-    new Chart(ctxUfr, {
-        type: 'doughnut',
-        data: {
-            labels: ufrLabels,
-            datasets: [{
-                data: ufrData,
-                backgroundColor: [
-                    'rgba(255,94,108,0.8)',
-                    'rgba(168,85,247,0.8)',
-                    'rgba(255,193,69,0.8)',
-                    'rgba(34,197,94,0.8)',
-                    'rgba(59,130,246,0.8)',
-                    'rgba(236,72,153,0.8)',
-                ],
-                borderColor: 'rgba(15,13,46,0.8)',
-                borderWidth: 2,
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: {
-                    position: 'right',
-                    labels: { boxWidth: 10, padding: 10, font: { size: 10 } }
-                }
-            },
-            cutout: '65%',
-        }
-    });
-}
+{{-- Chart.js — bundlé par Vite (resources/js/admin-charts.js). Les données
+     partent en JSON inerte : aucun code exécutable généré côté Blade. --}}
+<script type="application/json" id="cc-analytics-data">
+@json([
+    'labels'        => $labels,
+    'registrations' => $regData,
+    'matches'       => $matchData,
+    'revenue'       => $revenueData,
+    'ufrLabels'     => $byUfr->pluck('ufr'),
+    'ufrData'       => $byUfr->pluck('total'),
+])
 </script>
+@vite('resources/js/admin-charts.js')
 
 @endsection

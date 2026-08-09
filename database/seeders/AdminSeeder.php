@@ -28,9 +28,11 @@ class AdminSeeder extends Seeder
             [
                 'name' => 'Admin Campus Crush',
                 'password' => Hash::make($adminPassword),
-                'is_admin' => true,
             ]
         );
+
+        // `is_admin` est hors $fillable (anti mass-assignment) : promotion explicite.
+        $admin->promoteToAdmin();
 
         Subscription::updateOrCreate(
             ['user_id' => $admin->id],

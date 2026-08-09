@@ -8,7 +8,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Campus Crush - Installer l'application</title>
     <link rel="manifest" href="/manifest.json">
-    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         * {
@@ -105,7 +105,7 @@
                     <path stroke-linecap="round" d="M15 19l-7-7 7-7" />
                 </svg>
             </a>
-            <h1 class="text-xl font-bold">Installer l'app</h1>
+            <h1 class="text-xl font-bold cc-kinetic">Installer l'app</h1>
         </div>
 
         {{-- App preview --}}

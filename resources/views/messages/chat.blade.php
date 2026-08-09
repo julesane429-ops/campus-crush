@@ -7,7 +7,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     @include('components.pwa-meta')
     <title>Campus Crush - Chat</title>
-    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/js/chat-realtime.js'])
     <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         * {
@@ -461,12 +461,6 @@ $otherPhoto = $otherProfile?->photo_url ?? 'https://ui-avatars.com/api/?backgrou
         </div>
     </div>
 
-    {{-- PUSHER + ECHO (only if pusher is configured) --}}
-    <?php if (config('broadcasting.default') === 'pusher'): ?>
-        <script src="https://js.pusher.com/8.2.0/pusher.min.js"></script>
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/laravel-echo/1.15.0/echo.iife.js"></script>
-    <?php endif; ?>
-
     @include('components.client-image-compressor')
 
     <script>
@@ -576,75 +570,51 @@ $otherPhoto = $otherProfile?->photo_url ?? 'https://ui-avatars.com/api/?backgrou
         }
 
         // ═══════════════════════════════════════
-        // PUSHER REAL-TIME
+        // TEMPS RÉEL (Echo + Pusher — bundlés par Vite, cf. resources/js/chat-realtime.js)
         // ═══════════════════════════════════════
         <?php if (config('broadcasting.default') === 'pusher'): ?>
-            <?php
-            $pKey = config('broadcasting.connections.pusher.key');
-            $pCluster = config('broadcasting.connections.pusher.options.cluster', 'eu');
-            ?>
-            window.Pusher = Pusher;
-            window.Echo = new Echo({
-                broadcaster: 'pusher',
-                key: '<?php echo $pKey; ?>',
-                cluster: '<?php echo $pCluster; ?>',
-                forceTLS: true,
-                disableStats: true,
-                authEndpoint: '/broadcasting/auth',
-                auth: {
-                    headers: {
-                        'X-CSRF-TOKEN': csrfToken
-                    }
-                }
-            });
-
-            const channel = Echo.join('chat.' + matchId);
-
-            channel.here(users => {
-                setOnlineStatus(users.some(u => u.id !== myId));
-            });
-            channel.joining(user => {
-                if (user.id !== myId) setOnlineStatus(true);
-            });
-            channel.leaving(user => {
-                if (user.id !== myId) setOnlineStatus(false);
-            });
-
-            channel.listen('.MessageSent', (data) => {
-                if (data.senderId === myId) return;
-                typingEl.classList.add('hidden');
-                const div = document.createElement('div');
-                div.className = 'flex items-end gap-2 max-w-[80%] msg-in new-msg-glow';
-                let content = '';
-                if (data.message) content += '<p class="text-[13px] leading-relaxed text-white/80 break-words">' + esc(data.message) + '</p>';
-                if (data.attachments && data.attachments.length) {
-                    content += '<div class="flex flex-wrap gap-1.5' + (data.message ? ' mt-2' : '') + '">';
-                    data.attachments.forEach(a => {
-                        content += '<img src="' + a.url + '" class="w-32 h-32 object-cover rounded-xl" width="128" height="128" loading="lazy" decoding="async">';
-                    });
-                    content += '</div>';
-                }
-                div.innerHTML = '<img src="' + (data.senderPhoto || otherPhoto) + '" class="w-6 h-6 rounded-full object-cover flex-shrink-0" alt="" width="24" height="24" loading="lazy" decoding="async">' +
-                    '<div class="flex flex-col items-start"><div class="bubble-received px-3.5 py-2.5">' + content + '</div>' +
-                    '<span class="text-[9px] text-white/15 mt-1 px-1" style="font-family:monospace">' + data.time + '</span></div>';
-                chatArea.insertBefore(div, typingEl);
-                chatArea.scrollTop = chatArea.scrollHeight;
-                fetch('/messages/' + matchId, {
-                    headers: {
-                        'X-CSRF-TOKEN': csrfToken
-                    }
-                }).catch(() => {});
-            });
-
+        document.addEventListener('DOMContentLoaded', () => {
             let typingTimeout;
-            channel.listen('.UserTyping', (data) => {
-                if (data.userId === myId) return;
-                typingEl.classList.remove('hidden');
-                chatArea.scrollTop = chatArea.scrollHeight;
-                clearTimeout(typingTimeout);
-                typingTimeout = setTimeout(() => typingEl.classList.add('hidden'), 2500);
+
+            window.ccInitChatRealtime?.({
+                key:       @json(config('broadcasting.connections.pusher.key')),
+                cluster:   @json(config('broadcasting.connections.pusher.options.cluster', 'eu')),
+                matchId,
+                myId,
+                csrfToken,
+
+                onPresence: setOnlineStatus,
+
+                onMessage: (data) => {
+                    typingEl.classList.add('hidden');
+                    const div = document.createElement('div');
+                    div.className = 'flex items-end gap-2 max-w-[80%] msg-in new-msg-glow';
+                    let content = '';
+                    if (data.message) content += '<p class="text-[13px] leading-relaxed text-white/80 break-words">' + esc(data.message) + '</p>';
+                    if (data.attachments && data.attachments.length) {
+                        content += '<div class="flex flex-wrap gap-1.5' + (data.message ? ' mt-2' : '') + '">';
+                        data.attachments.forEach(a => {
+                            content += '<img src="' + a.url + '" class="w-32 h-32 object-cover rounded-xl" width="128" height="128" loading="lazy" decoding="async">';
+                        });
+                        content += '</div>';
+                    }
+                    div.innerHTML = '<img src="' + (data.senderPhoto || otherPhoto) + '" class="w-6 h-6 rounded-full object-cover flex-shrink-0" alt="" width="24" height="24" loading="lazy" decoding="async">' +
+                        '<div class="flex flex-col items-start"><div class="bubble-received px-3.5 py-2.5">' + content + '</div>' +
+                        '<span class="text-[9px] text-white/15 mt-1 px-1" style="font-family:monospace">' + data.time + '</span></div>';
+                    chatArea.insertBefore(div, typingEl);
+                    chatArea.scrollTop = chatArea.scrollHeight;
+                    fetch('/messages/' + matchId, { headers: { 'X-CSRF-TOKEN': csrfToken } }).catch(() => {});
+                },
+
+                onTyping: () => {
+                    typingEl.classList.remove('hidden');
+                    chatArea.scrollTop = chatArea.scrollHeight;
+                    clearTimeout(typingTimeout);
+                    typingTimeout = setTimeout(() => typingEl.classList.add('hidden'), 2500);
+                },
             });
 
+            // Signale « untel écrit… » au maximum une fois toutes les 1,5 s
             let lastTypingSent = 0;
             document.getElementById('msg-input').addEventListener('input', () => {
                 const now = Date.now();
@@ -652,13 +622,11 @@ $otherPhoto = $otherProfile?->photo_url ?? 'https://ui-avatars.com/api/?backgrou
                     lastTypingSent = now;
                     fetch('/typing/' + matchId, {
                         method: 'POST',
-                        headers: {
-                            'X-CSRF-TOKEN': csrfToken,
-                            'Accept': 'application/json'
-                        }
+                        headers: { 'X-CSRF-TOKEN': csrfToken, 'Accept': 'application/json' },
                     }).catch(() => {});
                 }
             });
+        });
         <?php endif; ?>
 
         // ═══════════════════════════════════════

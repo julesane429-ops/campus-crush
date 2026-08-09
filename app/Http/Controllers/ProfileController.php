@@ -94,12 +94,12 @@ class ProfileController extends Controller
             $realFemales = \App\Models\Profile::where('gender', 'femme')
                 ->where(function ($q) { $q->whereNull('photo')->orWhere('photo', 'NOT LIKE', 'avatars/F%'); })
                 ->count();
-            if ($realFemales <= $queenLimit) $profile->update(['badge' => 'queen']);
+            if ($realFemales <= $queenLimit) $profile->awardBadge('queen');
         } elseif ($profile->gender === 'homme') {
             $realMales = \App\Models\Profile::where('gender', 'homme')
                 ->where(function ($q) { $q->whereNull('photo')->orWhere('photo', 'NOT LIKE', 'avatars/H%'); })
                 ->count();
-            if ($realMales <= $kingLimit) $profile->update(['badge' => 'king']);
+            if ($realMales <= $kingLimit) $profile->awardBadge('king');
         }
 
         if ($request->expectsJson()) {

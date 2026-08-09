@@ -8,6 +8,7 @@ use App\Models\Message;
 use App\Models\Payment;
 use App\Models\Report;
 use App\Models\Review;
+use App\Models\AdminLog;
 use App\Models\Subscription;
 use App\Models\User;
 use Carbon\Carbon;
@@ -97,13 +98,15 @@ class AdminController extends Controller
     {
         $user = User::findOrFail($id);
         if ($user->isAdmin()) return response()->json(['message' => 'Impossible de bannir un administrateur.'], 403);
-        $user->update(['is_banned' => true, 'ban_reason' => $request->reason ?? 'Violation des CGU']);
+        $user->ban($request->reason ?? 'Violation des CGU');
+        AdminLog::record('ban_user', 'user', $user->id, $request->reason);
         return response()->json(['message' => 'Utilisateur banni.']);
     }
 
     public function unbanUser(int $id): JsonResponse
     {
-        User::findOrFail($id)->update(['is_banned' => false, 'ban_reason' => null]);
+        User::findOrFail($id)->unban();
+        AdminLog::record('unban_user', 'user', $id);
         return response()->json(['message' => 'Utilisateur débanni.']);
     }
 
@@ -220,19 +223,21 @@ class AdminController extends Controller
 
     public function approveReview(int $id): JsonResponse
     {
-        Review::findOrFail($id)->update(['status' => 'approved']);
+        Review::findOrFail($id)->approve();
+        AdminLog::record('approve_review', 'review', $id);
         return response()->json(['message' => 'Avis approuvé.']);
     }
 
     public function rejectReview(int $id): JsonResponse
     {
-        Review::findOrFail($id)->update(['status' => 'rejected']);
+        Review::findOrFail($id)->reject();
+        AdminLog::record('reject_review', 'review', $id);
         return response()->json(['message' => 'Avis rejeté.']);
     }
 
     public function featureReview(int $id): JsonResponse
     {
-        Review::findOrFail($id)->update(['is_featured' => true, 'status' => 'approved']);
+        Review::findOrFail($id)->forceFill(['is_featured' => true, 'status' => 'approved'])->save();
         return response()->json(['message' => 'Avis mis en avant.']);
     }
 

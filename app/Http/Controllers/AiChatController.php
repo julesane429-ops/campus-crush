@@ -173,7 +173,7 @@ class AiChatController extends Controller
         }
 
         $payment->update(['status' => 'completed']);
-        $user->update(['ai_chat_unlocked' => true, 'ai_chat_unlocked_at' => now()]);
+        $user->unlockAiChat();
         return redirect()->route('ai.index')->with('success', 'IA débloquée ! 🎉');
     }
 
@@ -186,7 +186,7 @@ class AiChatController extends Controller
                 $payment = Payment::where('transaction_id', $token)->first();
                 if ($payment && $payment->status !== 'completed') {
                     $payment->update(['status' => 'completed']);
-                    $user->update(['ai_chat_unlocked' => true, 'ai_chat_unlocked_at' => now()]);
+                    $user->unlockAiChat();
                 }
             }
         }

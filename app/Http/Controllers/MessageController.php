@@ -126,7 +126,7 @@ class MessageController extends Controller
         $request->validate([
             'message'      => 'nullable|string|max:2000',
             'attachment'   => 'nullable|array|max:5',
-            'attachment.*' => 'image|max:5120',
+            'attachment.*' => 'image|mimes:jpg,jpeg,png,webp|max:5120',
         ]);
 
         if (!$request->message && !$request->hasFile('attachment')) {
@@ -230,12 +230,15 @@ class MessageController extends Controller
         return response()->json(['status' => 'ok']);
     }
 
+    /**
+     * Charge un match en garantissant que l'appelant en est membre.
+     * Le contrôle vit dans MatchePolicy (une seule source de vérité).
+     */
     private function getAuthorizedMatch(int $matchId, int $userId): Matche
     {
         $match = Matche::findOrFail($matchId);
-        if ($match->user1_id !== $userId && $match->user2_id !== $userId) {
-            abort(403, 'Accès non autorisé.');
-        }
+        $this->authorize('view', $match);
+
         return $match;
     }
 }

@@ -16,8 +16,12 @@ class AiChatService
 
     public function __construct()
     {
-        $this->apiKey   = config('services.claude.key', env('ANTHROPIC_API_KEY', ''));
-        $this->model    = config('services.claude.model', 'claude-haiku-4-5-20251001'); // Modèle économique
+        // ?? '' au lieu du 2e argument de config() : une clé définie mais nulle
+        // (env absent) ne déclenche pas le défaut de config() → évitait un
+        // TypeError sur cette propriété typée string. empty($this->apiKey) est
+        // déjà géré proprement dans chat().
+        $this->apiKey   = config('services.claude.key') ?? '';
+        $this->model    = config('services.claude.model') ?: 'claude-haiku-4-5-20251001'; // Modèle économique
         $this->maxTokens = 300; // Réponses courtes pour contrôler les coûts
     }
 

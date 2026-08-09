@@ -92,12 +92,12 @@ class ProfileController extends Controller
             $realFemales = Profile::where('gender', 'femme')
                 ->where(fn($q) => $q->whereNull('photo')->orWhere('photo', 'NOT LIKE', 'avatars/F%'))
                 ->count();
-            if ($realFemales <= 100) $profile->update(['badge' => 'queen']);
+            if ($realFemales <= 100) $profile->awardBadge('queen');
         } elseif ($profile->gender === 'homme') {
             $realMales = Profile::where('gender', 'homme')
                 ->where(fn($q) => $q->whereNull('photo')->orWhere('photo', 'NOT LIKE', 'avatars/H%'))
                 ->count();
-            if ($realMales <= 50) $profile->update(['badge' => 'king']);
+            if ($realMales <= 50) $profile->awardBadge('king');
         }
 
         // Récompenser le parrain

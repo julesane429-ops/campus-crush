@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\ImageCompressor;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -33,8 +34,8 @@ class RegisteredUserController extends Controller
     $request->validate([
         'name' => ['required', 'string', 'max:255'],
         'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
-        'password' => ['required', 'confirmed'],
-        'photo' => ['nullable', 'image', 'max:2048']
+        'password' => ['required', 'confirmed', Rules\Password::defaults()],
+        'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048']
     ]);
 
     $user = User::create([
@@ -43,11 +44,12 @@ class RegisteredUserController extends Controller
         'password' => Hash::make($request->password),
     ]);
 
-    // upload photo
+    // Upload photo — passe par ImageCompressor : ré-encodage GD obligatoire
+    // (supprime EXIF/GPS + neutralise les fichiers polyglotes). Le `->store()`
+    // brut d'avant conservait les métadonnées de la photo d'origine.
     if ($request->hasFile('photo')) {
         $disk = config('filesystems.default') === 's3' ? 's3' : 'public';
-$path = $request->file('photo')->store('photos', $disk);
-        $user->photo = $path;
+        $user->photo = app(ImageCompressor::class)->storeProfilePhoto($request->file('photo'), $disk);
         $user->save();
     }
 

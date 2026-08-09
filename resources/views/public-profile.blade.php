@@ -19,7 +19,7 @@
     <meta name="twitter:description" content="Étudiant(e) {{ $profile->university_name ?? '' }}. Rejoins Campus Crush !">
     <meta name="twitter:image" content="{{ $profile->photo_url }}">
 
-    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
     <style>
         * { font-family: 'Figtree', sans-serif; box-sizing: border-box; margin: 0; padding: 0; }
@@ -91,7 +91,7 @@
                     {{-- Info overlay --}}
                     <div class="absolute bottom-0 left-0 right-0 p-6">
                         <div class="flex items-baseline gap-2 mb-1">
-                            <h1 class="text-3xl font-extrabold">{{ e($user->name) }}</h1>
+                            <h1 class="text-3xl font-extrabold cc-kinetic">{{ e($user->name) }}</h1>
                             <span class="text-xl text-white/50">{{ $profile->age }}</span>
                         </div>
                         <div class="flex items-center gap-2 text-white/50 text-sm">

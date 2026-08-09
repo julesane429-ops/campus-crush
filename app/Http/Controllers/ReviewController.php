@@ -22,13 +22,8 @@ class ReviewController extends Controller
 
         Review::updateOrCreate(
             ['user_id' => $user->id],
-            [
-                'rating' => $request->rating,
-                'comment' => $request->comment,
-                'status' => 'pending', // Repasse en attente si modifié
-                'is_featured' => false,
-            ]
-        );
+            ['rating' => $request->rating, 'comment' => $request->comment],
+        )->markPending(); // repasse en file de modération si modifié
 
         return back()->with('success', 'Merci pour ton avis ! Il sera visible après validation.');
     }

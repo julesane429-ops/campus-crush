@@ -142,47 +142,19 @@ class SubscriptionController extends Controller
         return $this->verifiedWebhook($request);
     }
 
-    /*
-
-        $data = $request->all();
-        Log::info('PayDunya IPN received', $data);
-
-        if (!isset($data['data']['custom_data']['user_id'])) {
-            return response()->json(['status' => 'error'], 400);
-        }
-
-        $status = $data['data']['status'] ?? null;
-        $userId = $data['data']['custom_data']['user_id'];
-        $invoiceToken = $data['data']['invoice']['token'] ?? null;
-
-        if ($status === 'completed') {
-            $payment = Payment::where('transaction_id', $invoiceToken)->where('user_id', $userId)->first();
-
-            if ($payment && $payment->status !== 'completed') {
-                $payment->update(['status' => 'completed', 'notes' => 'Confirmé par IPN']);
-
-                $paymentType = $data['data']['custom_data']['type'] ?? 'subscription';
-
-                if ($paymentType === 'ai_chat') {
-                    \App\Models\User::where('id', $userId)->update(['ai_chat_unlocked' => true, 'ai_chat_unlocked_at' => now()]);
-                } elseif ($paymentType === 'boost') {
-                    $profile = \App\Models\Profile::where('user_id', $userId)->first();
-                    if ($profile) {
-                        $from = ($profile->boosted_until && $profile->boosted_until->isFuture()) ? $profile->boosted_until : now();
-                        $profile->update(['boosted_until' => $from->addHours(24)]);
-                    }
-                } else {
-                    $subscription = Subscription::where('user_id', $userId)->latest()->first();
-                    $subscription?->activate($payment->payment_method, $data['data']['receipt_number'] ?? $invoiceToken);
-                }
-            }
-        }
-
-        return response()->json(['status' => 'ok']);
-    }
-
-    */
-
+    /**
+     * Traitement de l'IPN PayDunya.
+     *
+     * Règle non négociable : le payload reçu n'est JAMAIS une source de vérité.
+     * N'importe qui peut POSTer sur cette URL publique un JSON qui dit
+     * « paiement de 5 000 F confirmé ». On ne s'en sert que pour retrouver la
+     * facture, puis on redemande son statut à PayDunya par un appel sortant
+     * (`checkPaymentStatus`). Seul ce retour-là débloque quoi que ce soit.
+     *
+     * Contrôles enchaînés :
+     *   payload exploitable → paiement connu → non déjà traité (idempotence)
+     *   → vérifié côté PayDunya → user_id concordant → statut « completed ».
+     */
     private function verifiedWebhook(Request $request)
     {
         $data = $request->all();
@@ -271,18 +243,14 @@ class SubscriptionController extends Controller
         ]);
 
         if ($paymentType === 'ai_chat') {
-            \App\Models\User::where('id', $payment->user_id)->update([
-                'ai_chat_unlocked' => true,
-                'ai_chat_unlocked_at' => now(),
-            ]);
+            \App\Models\User::find($payment->user_id)?->unlockAiChat();
             return;
         }
 
         if ($paymentType === 'boost') {
             $profile = \App\Models\Profile::where('user_id', $payment->user_id)->first();
             if ($profile) {
-                $from = ($profile->boosted_until && $profile->boosted_until->isFuture()) ? $profile->boosted_until : now();
-                $profile->update(['boosted_until' => $from->addHours(24)]);
+                $profile->boostForHours(24);
             }
             return;
         }

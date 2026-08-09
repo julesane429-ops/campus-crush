@@ -18,11 +18,14 @@ use App\Http\Controllers\Api\PushController;
 use Illuminate\Support\Facades\Route;
 
 // ── Authentification (public) ────────────────────────────────────────────
-Route::post('/auth/register', [AuthController::class, 'register'])->middleware('throttle:5,1');
-Route::post('/auth/login',    [AuthController::class, 'login'])->middleware('throttle:5,1');
+Route::post('/auth/register', [AuthController::class, 'register'])->middleware('throttle:auth');
+Route::post('/auth/login',    [AuthController::class, 'login'])->middleware('throttle:auth');
+
+// Mot de passe oublié (natif mobile — plus de renvoi vers la page web)
+Route::post('/auth/forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:password-reset');
 
 // ── Webhook PayDunya (public, appelé par PayDunya) ───────────────────────
-Route::post('/webhook/paydunya', [\App\Http\Controllers\SubscriptionController::class, 'webhook']);
+Route::post('/webhook/paydunya', [\App\Http\Controllers\SubscriptionController::class, 'webhook'])->middleware('throttle:webhook');
 
 // ── Profil public ────────────────────────────────────────────────────────
 Route::get('/u/{slug}', [SettingsController::class, 'publicProfile']);
@@ -63,6 +66,9 @@ Route::middleware(['auth:sanctum', 'banned'])->group(function () {
     Route::get('/settings',                       [SettingsController::class, 'index']);
     Route::put('/settings/notifications',         [SettingsController::class, 'updateNotifications']);
     Route::put('/settings/privacy',               [SettingsController::class, 'updatePrivacy']);
+    // RGPD — export des données personnelles (même service que le web).
+    Route::get('/settings/data-export',           [\App\Http\Controllers\PrivacyController::class, 'download'])
+        ->middleware('throttle:3,10');
 
     // Avis
     Route::get('/review',    [ReviewController::class, 'show']);
@@ -77,15 +83,15 @@ Route::middleware(['auth:sanctum', 'banned'])->group(function () {
 
         // Swipe
         Route::get('/swipe/profiles',     [SwipeController::class, 'profiles']);
-        Route::post('/swipe/like/{id}',   [SwipeController::class, 'like'])->where('id', '[0-9]+');
-        Route::post('/swipe/pass/{id}',   [SwipeController::class, 'pass'])->where('id', '[0-9]+');
+        Route::post('/swipe/like/{id}',   [SwipeController::class, 'like'])->where('id', '[0-9]+')->middleware('throttle:60,1');
+        Route::post('/swipe/pass/{id}',   [SwipeController::class, 'pass'])->where('id', '[0-9]+')->middleware('throttle:60,1');
         Route::delete('/swipe/undo/{id}', [SwipeController::class, 'undo'])->where('id', '[0-9]+');
         Route::get('/swipe/nav-counts',   [SwipeController::class, 'navCounts']);
 
         // Matchs & Messages
         Route::get('/matches',                          [MatchController::class, 'index']);
         Route::get('/matches/{id}/messages',            [MatchController::class, 'messages'])->where('id', '[0-9]+');
-        Route::post('/matches/{id}/messages',           [MatchController::class, 'send'])->where('id', '[0-9]+');
+        Route::post('/matches/{id}/messages',           [MatchController::class, 'send'])->where('id', '[0-9]+')->middleware('throttle:30,1');
         Route::post('/matches/{id}/typing',             [MatchController::class, 'typing'])->where('id', '[0-9]+');
         Route::post('/matches/{id}/block',              [MatchController::class, 'block'])->where('id', '[0-9]+');
         Route::post('/matches/{id}/report',             [MatchController::class, 'report'])->where('id', '[0-9]+');
@@ -100,7 +106,7 @@ Route::middleware(['auth:sanctum', 'banned'])->group(function () {
 
         // Crush anonyme
         Route::get('/crush',              [CrushController::class, 'index']);
-        Route::post('/crush/send',        [CrushController::class, 'send']);
+        Route::post('/crush/send',        [CrushController::class, 'send'])->middleware('throttle:10,1');
         Route::post('/crush/{id}/reveal', [CrushController::class, 'reveal'])->where('id', '[0-9]+');
 
         // IA Chat

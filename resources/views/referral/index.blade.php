@@ -8,7 +8,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     @include('components.pwa-meta')
     <title>Parrainer · Campus Crush</title>
-    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         * {
@@ -115,7 +115,7 @@
                     <path stroke-linecap="round" d="M15 19l-7-7 7-7" />
                 </svg>
             </a>
-            <h1 class="text-lg font-bold">Parrainer un(e) ami(e)</h1>
+            <h1 class="text-lg font-bold cc-kinetic">Parrainer un(e) ami(e)</h1>
         </div>
 
         {{-- Hero --}}

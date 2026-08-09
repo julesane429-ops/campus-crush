@@ -1,13 +1,26 @@
 // Campus Crush Service Worker
 // - Images: cache-first, 30 days, bounded cache
-// - Static assets: cache-first, 7 days
+// - Static assets: cache-first, 7 days (fingerprintés /build/* : immuables 1 an)
 // - HTML pages: network-first, offline fallback
 // - API/auth/realtime/payment routes: never cached
+//
+// ── Versionnement automatique ──────────────────────────────────────────────
+// La page enregistre `/sw.js?v=<hash du manifeste Vite>`. Deux conséquences :
+//   1. à chaque build front, l'URL du worker change → le navigateur réinstalle
+//      le SW au lieu de garder l'ancien pendant 24 h ;
+//   2. VERSION change → tous les noms de cache changent → `activate` purge les
+//      anciens caches, donc plus aucun risque de servir l'UI d'avant-déploiement.
+// Plus rien à bumper à la main (l'ancien `-v5` codé en dur ne l'était jamais).
+const VERSION = new URL(self.location.href).searchParams.get('v') || 'dev';
 
-const CACHE_STATIC = 'cc-static-v5';
-const CACHE_PAGES = 'cc-pages-v5';
-const CACHE_IMAGES = 'cc-images-v1';
+const CACHE_STATIC = `cc-static-${VERSION}`;
+const CACHE_PAGES = `cc-pages-${VERSION}`;
+const CACHE_IMAGES = `cc-images-${VERSION}`;
 const OFFLINE_URL = '/offline.html';
+
+// Les assets buildés par Vite portent un hash dans leur nom : une URL donnée ne
+// changera jamais de contenu, on peut donc les garder un an sans revalidation.
+const IMMUTABLE_PREFIX = '/build/';
 
 const PRECACHE_ASSETS = [
     '/offline.html',
@@ -18,6 +31,7 @@ const PRECACHE_ASSETS = [
 const TTL = {
     images: 30 * 24 * 3600,
     static: 7 * 24 * 3600,
+    immutable: 365 * 24 * 3600,
     pages: 5 * 60,
 };
 
@@ -61,7 +75,14 @@ self.addEventListener('install', event => {
 
 self.addEventListener('activate', event => {
     event.waitUntil(
-        caches.keys().then(names =>
+        (async () => {
+            // Lance la requête réseau en parallèle du démarrage du worker : sans
+            // ça, chaque navigation paie le temps de boot du SW avant même que
+            // le fetch ne commence.
+            if (self.registration.navigationPreload) {
+                await self.registration.navigationPreload.enable().catch(() => {});
+            }
+        })().then(() => caches.keys()).then(names =>
             Promise.all(
                 names
                     .filter(name => ![CACHE_STATIC, CACHE_PAGES, CACHE_IMAGES].includes(name))
@@ -88,11 +109,12 @@ self.addEventListener('fetch', event => {
     }
 
     if (STATIC_EXTENSIONS.includes(ext) || url.hostname !== self.location.hostname) {
-        event.respondWith(cacheFirst(request, CACHE_STATIC, TTL.static, MAX_ENTRIES.static));
+        const ttl = url.pathname.startsWith(IMMUTABLE_PREFIX) ? TTL.immutable : TTL.static;
+        event.respondWith(cacheFirst(request, CACHE_STATIC, ttl, MAX_ENTRIES.static));
         return;
     }
 
-    event.respondWith(networkFirst(request));
+    event.respondWith(networkFirst(request, event.preloadResponse));
 });
 
 function getExtension(pathname) {
@@ -115,11 +137,12 @@ async function cacheFirst(request, cacheName, maxAge, maxEntries) {
     return fetchAndCache(request, cacheName, maxEntries).catch(() => Response.error());
 }
 
-async function networkFirst(request) {
+async function networkFirst(request, preloadResponse) {
     const cache = await caches.open(CACHE_PAGES);
 
     try {
-        const response = await fetch(request, { signal: AbortSignal.timeout(8000) });
+        const response = (await preloadResponse)
+            || await fetch(request, { signal: AbortSignal.timeout(8000) });
 
         if (shouldCache(request, response)) {
             await putWithTimestamp(cache, request, response, MAX_ENTRIES.pages);
@@ -131,7 +154,11 @@ async function networkFirst(request) {
         if (cached) return cached;
 
         if ((request.headers.get('accept') || '').includes('text/html')) {
-            return cache.match(OFFLINE_URL) || Response.error();
+            // /offline.html est précaché dans CACHE_STATIC (cf. PRECACHE_ASSETS) :
+            // le chercher dans CACHE_PAGES ne matchait jamais, et la page hors
+            // ligne n'apparaissait donc jamais.
+            const offline = await caches.match(OFFLINE_URL);
+            if (offline) return offline;
         }
 
         return Response.error();

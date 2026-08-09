@@ -6,6 +6,10 @@ use Illuminate\Database\Eloquent\Model;
 
 class Profile extends Model
 {
+    /**
+     * `badge` et `boosted_until` sont volontairement hors $fillable : ce sont
+     * des avantages payants/mérités, ils passent par les helpers dédiés.
+     */
     protected $fillable = [
         'user_id',
         'age',
@@ -20,8 +24,6 @@ class Profile extends Model
         'university',
         'university_id',
         'last_seen_at',
-        'badge',
-        'boosted_until',
     ];
 
     protected function casts(): array
@@ -78,5 +80,23 @@ class Profile extends Model
     public function isBoosted(): bool
     {
         return $this->boosted_until !== null && $this->boosted_until->isFuture();
+    }
+
+    // ── Écritures privilégiées (hors $fillable) ──
+
+    /**
+     * Prolonge le boost de N heures. Si un boost est déjà en cours, on cumule
+     * à partir de sa fin plutôt que d'écraser le temps restant.
+     */
+    public function boostForHours(int $hours = 24): bool
+    {
+        $from = $this->isBoosted() ? $this->boosted_until : now();
+
+        return $this->forceFill(['boosted_until' => $from->copy()->addHours($hours)])->save();
+    }
+
+    public function awardBadge(string $badge): bool
+    {
+        return $this->forceFill(['badge' => $badge])->save();
     }
 }

@@ -9,12 +9,25 @@ composer install --no-dev --optimize-autoloader
 
 # Compiler les assets Vite utilises par @vite().
 # public/build est ignore par Git, donc Render doit le recreer au deploy.
-if command -v npm >/dev/null 2>&1; then
-    npm install
-    npm run build
-else
-    echo "npm introuvable: assure-toi que public/build est fourni ou que Node est disponible sur Render."
+#
+# ATTENTION - ce bloc n'est plus optionnel. Depuis la sortie des CDN, TOUTES les
+# pages passent par @vite() : sans manifeste, chaque page renvoie une 500
+# ("Unable to locate file in Vite manifest") au lieu de degrader gentiment.
+# On echoue donc le build ici, ou le probleme est visible dans les logs de
+# deploiement, plutot qu'en production devant les utilisateurs.
+if ! command -v npm >/dev/null 2>&1; then
+    echo "ERREUR: npm introuvable. Le build front est obligatoire depuis la sortie des CDN."
+    exit 1
 fi
+
+npm ci --no-audit --no-fund || npm install
+npm run build
+
+if [ ! -f public/build/manifest.json ]; then
+    echo "ERREUR: public/build/manifest.json absent apres 'npm run build'."
+    exit 1
+fi
+echo "Assets Vite compiles."
 
 # Générer la clé si elle n'existe pas
 if [ -z "$APP_KEY" ]; then

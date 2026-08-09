@@ -111,6 +111,22 @@ class AuthController extends Controller
                 ]);
             }
 
+            // ── Second facteur (admins) ──
+            // On déconnecte immédiatement et on ne garde qu'un identifiant en
+            // session : tant que le code n'est pas validé, aucune requête
+            // authentifiée ne doit passer, même si l'utilisateur navigue
+            // ailleurs ou rejoue une URL admin.
+            if (Auth::user()->requiresTwoFactor()) {
+                $pendingId = Auth::id();
+                Auth::logout();
+
+                $request->session()->regenerate();
+                $request->session()->put(TwoFactorController::PENDING_SESSION_KEY, $pendingId);
+                $request->session()->put('two_factor:remember', true);
+
+                return redirect()->route('two-factor.challenge');
+            }
+
             $request->session()->regenerate();
 
             if (Auth::user()->isAdmin()) {

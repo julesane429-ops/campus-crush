@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('title', 'Notifications')
+
 @section('content')
 @include('components.push-notifications')
 <div class="cc-bg-main cc-bg-noise min-h-screen flex justify-center">
