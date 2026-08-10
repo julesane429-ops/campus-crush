@@ -42,7 +42,7 @@ export default {
      */
     safelist: [
         { pattern: /^(bg|border)-white\/(5|8|10|15|20)$/ },
-        { pattern: /^text-white\/(10|15|20|25|30|35|40|50|60|70|80)$/ },
+        { pattern: /^text-white\/(5|10|15|20|25|30|35|40|45|50|55|60|65|70|75|80|90)$/ },
     ],
 
     plugins: [forms],

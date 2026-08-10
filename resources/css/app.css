@@ -319,8 +319,10 @@ html.light {
     --cc-field:         rgba(26,17,69,0.04);
     --cc-border:        rgba(26,17,69,0.10);
     --cc-text:          #160f2e;
-    --cc-text-light:    rgba(22,15,46,0.76);
-    --cc-text-muted:    rgba(22,15,46,0.54);
+    /* Alphas releves : a 0.54, --cc-text-muted tombait a 3,85:1 sur blanc,
+       sous le seuil AA de 4,5:1. Voir la note sur l'echelle d'opacite. */
+    --cc-text-light:    rgba(22,15,46,0.80);
+    --cc-text-muted:    rgba(22,15,46,0.64);
     --cc-navbg:         rgba(255,251,250,0.72);
     --cc-accent-glow:   rgba(255,94,108,0.2);
     --cc-gradient-3:    radial-gradient(120% 80% at 50% -10%, #fdeef1 0%, #fffbfa 52%, #f4eefe 100%);
@@ -365,21 +367,43 @@ html.light #cc-bottom-nav {
 }
 
 /* ══════════════════════════════════════════════════
-   TEXTE — opacity variants Tailwind
-   On exclut les overlays photo et les boutons gradient
+   TEXTE — variantes d'opacite Tailwind
+══════════════════════════════════════════════════
+   L'alpha n'est PAS symetrique entre les deux themes. Mesure faite :
+   du blanc a 40 % sur #0f0d2e donne 3,77:1, alors que de l'encre a 40 % sur
+   #fffbfa ne donne que 2,54:1 — illisible. L'ancien mappage recopiait
+   l'opacite a l'identique (/40 -> 0.40), d'ou des textes fantomes partout en
+   mode clair : horodatages, compteurs, libelles de reglages.
+
+   Les alphas ci-dessous sont calcules pour que CHAQUE palier tienne au moins
+   4,5:1 (WCAG AA) sur du blanc pur, tout en conservant la hierarchie visuelle
+   dans la moitie haute de l'echelle. En dessous de /35, les paliers se
+   rejoignent volontairement : on ne peut pas etre plus discret que 4,7:1 sans
+   redevenir illisible, et ces classes portent du vrai texte (« il y a 3 h »,
+   « Se deconnecter »), pas de la decoration.
+
+   Les overlays photo et les boutons a degrade sont exclus plus bas.
 ══════════════════════════════════════════════════ */
-html.light .text-white                                   { color: #1a1145 !important; }
-html.light .text-white\/80                               { color: rgba(26,17,69,0.82) !important; }
-html.light .text-white\/70                               { color: rgba(26,17,69,0.70) !important; }
-html.light .text-white\/60                               { color: rgba(26,17,69,0.60) !important; }
-html.light .text-white\/50                               { color: rgba(26,17,69,0.50) !important; }
-html.light .text-white\/40                               { color: rgba(26,17,69,0.40) !important; }
-html.light .text-white\/35                               { color: rgba(26,17,69,0.35) !important; }
-html.light .text-white\/30                               { color: rgba(26,17,69,0.30) !important; }
-html.light .text-white\/25                               { color: rgba(26,17,69,0.25) !important; }
-html.light .text-white\/20                               { color: rgba(26,17,69,0.20) !important; }
-html.light .text-white\/15                               { color: rgba(26,17,69,0.15) !important; }
-html.light .text-white\/10                               { color: rgba(26,17,69,0.10) !important; }
+html.light .text-white      { color: #1a1145 !important; }
+html.light .text-white\/80  { color: rgba(26,17,69,0.86) !important; }  /* 11,6:1 */
+html.light .text-white\/70  { color: rgba(26,17,69,0.78) !important; }  /*  8,8:1 */
+html.light .text-white\/60  { color: rgba(26,17,69,0.71) !important; }  /*  6,8:1 */
+html.light .text-white\/50  { color: rgba(26,17,69,0.66) !important; }  /*  5,7:1 */
+html.light .text-white\/40  { color: rgba(26,17,69,0.63) !important; }  /*  5,2:1 */
+html.light .text-white\/35  { color: rgba(26,17,69,0.61) !important; }  /*  4,8:1 */
+html.light .text-white\/30  { color: rgba(26,17,69,0.60) !important; }  /*  4,7:1 */
+html.light .text-white\/25  { color: rgba(26,17,69,0.60) !important; }
+html.light .text-white\/20  { color: rgba(26,17,69,0.60) !important; }
+html.light .text-white\/15  { color: rgba(26,17,69,0.60) !important; }
+html.light .text-white\/10  { color: rgba(26,17,69,0.60) !important; }
+/* Paliers arbitraires utilises ponctuellement dans les vues (/45, /55...) :
+   sans eux, ces textes gardaient la couleur du theme sombre. */
+html.light .text-white\/90  { color: rgba(26,17,69,0.92) !important; }
+html.light .text-white\/75  { color: rgba(26,17,69,0.82) !important; }
+html.light .text-white\/65  { color: rgba(26,17,69,0.74) !important; }
+html.light .text-white\/55  { color: rgba(26,17,69,0.68) !important; }
+html.light .text-white\/45  { color: rgba(26,17,69,0.65) !important; }
+html.light .text-white\/5   { color: rgba(26,17,69,0.60) !important; }
 
 /* Boutons gradient et badges → texte reste blanc */
 html.light .cc-btn-primary .text-white,
@@ -764,4 +788,156 @@ html.light .cc-sk-shine {
         clip-path: none;
         transform: none;
     }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   MODE CLAIR — LISIBILITÉ DES BOUTONS ET DES ACCENTS
+   ═══════════════════════════════════════════════════════════════════════
+   Mesures faites sur fond blanc, texte blanc :
+     #ff5e6c -> 2,97:1   #ff8a5c -> 2,32:1   #ffc145 -> 1,62:1
+   Le dégradé de marque, pensé pour un fond sombre, ne porte pas de texte
+   blanc lisible sur fond clair. On l'assombrit UNIQUEMENT en mode clair, en
+   conservant teinte et saturation (calcul en HSL, pas un simple noircissement
+   qui aurait viré au marron) : le bouton reste corail-orangé, il devient juste
+   assez dense pour que le libellé se détache.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+html.light .cc-btn-primary {
+    /* 4,70:1 et 4,55:1 sur blanc — WCAG AA tenu sur toute la largeur du dégradé */
+    background: linear-gradient(135deg, #d93048, #c25520) !important;
+    box-shadow: 0 8px 22px rgba(217, 48, 72, 0.28) !important;
+}
+html.light .cc-btn-primary:hover {
+    box-shadow: 0 12px 32px rgba(217, 48, 72, 0.32) !important;
+}
+html.light .cc-btn-primary:disabled {
+    background: rgba(26,17,69,0.10) !important;
+    color: rgba(26,17,69,0.45) !important;
+    box-shadow: none !important;
+}
+
+/* Boutons secondaires : le texte suivait --cc-text, mais la bordure et le fond
+   étaient trop pâles pour que le bouton se lise comme un bouton. */
+html.light .cc-btn-ghost,
+html.light .cc-btn-secondary {
+    background: rgba(255,255,255,0.92) !important;
+    border-color: rgba(26,17,69,0.16) !important;
+    color: #1a1145 !important;
+}
+html.light .cc-btn-ghost:hover,
+html.light .cc-btn-secondary:hover {
+    background: #ffffff !important;
+    border-color: rgba(26,17,69,0.26) !important;
+}
+
+/* Mot-clé de marque (« Crush ») : le dégradé finissait sur l'ambre #ffc145,
+   à 1,62:1 sur blanc — le mot disparaissait à moitié. */
+html.light .cc-gradient-text {
+    background: linear-gradient(135deg, #cf2c3d 0%, #c25520 55%, #96680a 100%) !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+}
+
+/* Accents utilisés comme COULEUR DE TEXTE. Sur fond sombre ils brillent ;
+   sur blanc ils passent tous sous le seuil. Variantes assombries à teinte
+   constante, toutes ≥ 4,5:1. */
+html.light {
+    --cc-accent-text:    #cf2c3d;   /* 5,15:1 */
+    --cc-secondary-text: #96680a;   /* 4,91:1 */
+}
+html.light .text-\[\#ff5e6c\],
+html.light .text-cc-accent      { color: var(--cc-accent-text) !important; }
+html.light .text-\[\#ffc145\],
+html.light .text-cc-secondary   { color: var(--cc-secondary-text) !important; }
+html.light .text-green-400      { color: #178841 !important; }  /* 4,52:1 */
+html.light .text-red-400        { color: #cf2c3d !important; }
+html.light .text-purple-400     { color: #7c3aed !important; }
+html.light .text-blue-400       { color: #1e6ff5 !important; }
+html.light .text-yellow-400,
+html.light .text-amber-400      { color: #96680a !important; }
+html.light .text-pink-400       { color: #c2185b !important; }
+
+/* Placeholder : 0,35 donnait 2,2:1, on ne voyait plus l'indication de saisie. */
+html.light .cc-input::placeholder,
+html.light input::placeholder,
+html.light textarea::placeholder {
+    color: rgba(26,17,69,0.55) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   SURFACES QUI RESTENT SOMBRES EN MODE CLAIR
+   ═══════════════════════════════════════════════════════════════════════
+   Principe retenu (c'est ce qui rend les cartes de swipe parfaitement
+   lisibles en clair) : quand un panneau porte du texte blanc écrit en dur,
+   la bonne réponse n'est pas de blanchir le texte un par un — c'est de garder
+   le panneau sombre. Un verre sombre posé sur une page claire est un motif
+   lisible, cohérent, et il évite toute la classe de bugs « blanc sur blanc ».
+   ═══════════════════════════════════════════════════════════════════════ */
+
+html.light #features-overlay,
+html.light #promo-popup,
+html.light #swipe-tutorial,
+html.light #match-popup {
+    color: #ffffff;
+}
+html.light #features-card,
+html.light #promo-card {
+    background: linear-gradient(160deg, #1a1145 0%, #0f0d2e 100%) !important;
+    border-color: rgba(255,255,255,0.10) !important;
+    color: #ffffff !important;
+}
+/* Dans ces panneaux, l'échelle d'opacité redevient celle du mode sombre. */
+html.light #features-card .text-white,
+html.light #promo-card .text-white,
+html.light #swipe-tutorial .text-white  { color: #ffffff !important; }
+html.light #features-card .text-white\/80,
+html.light #promo-card .text-white\/80,
+html.light #swipe-tutorial .text-white\/80 { color: rgba(255,255,255,0.80) !important; }
+html.light #features-card .text-white\/60,
+html.light #promo-card .text-white\/60,
+html.light #swipe-tutorial .text-white\/60 { color: rgba(255,255,255,0.60) !important; }
+html.light #features-card .text-white\/40,
+html.light #promo-card .text-white\/40,
+html.light #swipe-tutorial .text-white\/40 { color: rgba(255,255,255,0.55) !important; }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   MODE CLAIR — CAS NOMMÉS
+   ═══════════════════════════════════════════════════════════════════════
+   Ce que le filet JS ne peut pas décider seul : quand un élément porte une
+   couleur de marque tierce (le vert WhatsApp) ou vit dans un dégradé mixte,
+   il n'existe pas de correction démontrable — il faut connaître l'intention
+   du design. On la formule ici.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* Boutons de partage : au lieu d'assombrir le vert de marque jusqu'à le
+   dénaturer, on inverse — fond plein de la marque, texte blanc. C'est la
+   convention de tous les boutons de partage, et le contraste est acquis. */
+html.light [onclick*="shareWhatsApp"],
+html.light [onclick*="WhatsApp"] {
+    background: #0d7a35 !important;   /* blanc sur ce vert : 5,4:1 */
+    border-color: #0d7a35 !important;
+    color: #ffffff !important;
+}
+html.light [onclick*="shareNative"],
+html.light [onclick*="share("] {
+    background: #7c3aed !important;   /* blanc sur ce violet : 5,6:1 */
+    border-color: #7c3aed !important;
+    color: #ffffff !important;
+}
+
+/* Liens d'action en accent atténué (« Modifier ») : l'accent à 50–60 %
+   d'opacité tombait sous 2:1 sur blanc. */
+html.light [class*="text-[#ff5e6c]"] { color: #cf2c3d !important; }
+html.light [class*="text-[#ffc145]"] { color: #96680a !important; }
+html.light [class*="text-[#a855f7]"] { color: #7c3aed !important; }
+
+/* Panneau « nouveautés » : il reste sombre, donc TOUT son contenu garde les
+   couleurs du thème sombre — y compris les CTA à dégradé qu'il héberge. */
+html.light #features-overlay *,
+html.light #promo-popup * {
+    color: inherit;
+}
+html.light #features-overlay [style*="linear-gradient"],
+html.light #promo-popup [style*="linear-gradient"] {
+    color: #ffffff !important;
 }
